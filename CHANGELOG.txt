@@ -1,0 +1,170 @@
+================================================================================
+                    CHANGELOG & RIWAYAT PEMBARUAN PROJEK
+                               OPERA DIGITAL
+                   Sistem Monitoring & Realisasi Anggaran
+================================================================================
+Dibuat Pada           : 2026-09-04 18:50:00 WIB
+Pembaruan Terakhir    : 2026-09-04 21:08:00 WIB
+Status Versi          : v1.2.0 (Stable Release)
+================================================================================
+
+Format Standar Changelog:
+  [TAMBAH]   : Fitur / modul / halaman baru
+  [UBAH]     : Modifikasi / penyesuaian kode atau alur kerja
+  [PERBAIKAN]: Perbaikan bug atau penanganan kesalahan logika
+  [HAPUS]    : Penghapusan modul / kode / dependensi yang tidak digunakan
+  [DATABASE] : Perubahan skema tabel, migration, atau seeder
+
+================================================================================
+[v1.2.0] - 2026-09-04 | 21:08:00 WIB
+================================================================================
+
+1. MODUL MASTER BANK
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 21:07:00 WIB
+- [TAMBAH]   Modul Master Bank mandiri (App\Http\Controllers\Master\BankController).
+- [TAMBAH]   Model 'App\Models\Bank' dengan relasi hasMany ke Rekanan.
+- [TAMBAH]   Halaman kelola Master Bank dengan CRUD Modal Bootstrap 
+             (resources/views/master/bank/index.blade.php).
+- [TAMBAH]   Menu navigasi "Master Bank" pada sidebar Master Data.
+- [TAMBAH]   Proteksi penghapusan bank jika masih terikat dengan data rekanan aktif.
+- [DATABASE] Tabel baru 'banks' (migration: 2026_09_04_000006_create_banks_table.php).
+- [DATABASE] Kolom 'bank_id' foreign key pada tabel 'rekanans' 
+             (migration: 2026_09_04_000007_add_bank_id_to_rekanans_table.php).
+- [DATABASE] Seeder daftar bank nasional terkemuka di Indonesia (Bank Mandiri, 
+             Bank BCA, Bank BRI, Bank BNI, BSI, Bank BTN, CIMB Niaga, Bank Permata, 
+             Bank DKI, Bank Jatim, Bank BJB).
+
+2. INTEGRASI DROPDOWN / AUTOCOMPLETE PADA PIHAK REKANAN
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 21:08:00 WIB
+- [UBAH]     Input Bank pada Modal Tambah & Modal Edit Pihak Rekanan sekarang 
+             menggunakan dropdown / select dinamis yang terhubung ke Master Bank.
+- [TAMBAH]   Shortcut tautan "Master Bank" langsung dari form modal rekanan.
+- [TAMBAH]   Sinkronisasi otomatis ID dan nama bank pada RekananController (store & update).
+- [TAMBAH]   Dukungan relasi 'masterBank' pada model 'App\Models\Rekanan'.
+- [TAMBAH]   Pengujian otomatis (Feature tests) untuk Master Bank CRUD dan Rekanan 
+             pada test suite (11 tests passed, 64 assertions).
+
+================================================================================
+[v1.1.0] - 2026-09-04 | 19:12:00 WIB
+================================================================================
+
+1. MODUL MASTER KATEGORI REKENING
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 19:10:00 WIB
+- [TAMBAH]   Modul Master Kategori Rekening mandiri (KategoriRekeningController).
+- [TAMBAH]   Halaman kelola Kategori Rekening dengan CRUD Modal Bootstrap 
+             (resources/views/master/kategori_rekening/index.blade.php).
+- [TAMBAH]   Menu navigasi "Kategori Rekening" pada sidebar Master Data.
+- [TAMBAH]   Relasi 'hasMany' dari KategoriRekening ke RekeningBelanja.
+- [TAMBAH]   Proteksi penghapusan kategori jika masih digunakan oleh rekening belanja.
+- [DATABASE] Tabel baru 'kategori_rekenings' (migration: 2026_09_04_000000).
+
+2. PENYESUAIAN MODUL REKENING BELANJA
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 19:11:00 WIB
+- [UBAH]     Dropdown Kategori pada form Tambah & Edit Rekening Belanja sekarang 
+             mengambil data secara dinamis dari tabel master 'kategori_rekenings'.
+- [TAMBAH]   Shortcut link "Kelola Kategori" pada form modal Rekening Belanja.
+- [TAMBAH]   Relasi 'belongsTo' (kategoriRekening) pada model RekeningBelanja.
+- [DATABASE] Kolom 'kategori_rekening_id' (foreign key) pada tabel 'rekening_belanjas'.
+- [DATABASE] Seeder kategori rekening default (Belanja Barang & Jasa, Belanja Modal, 
+             Belanja Pegawai, Belanja Operasional) pada DatabaseSeeder.
+- [TAMBAH]   Unit & Feature test otomatis untuk Master Kategori Rekening dan 
+             relasi Rekening Belanja (10 tests passed).
+
+================================================================================
+[v1.0.0] - 2026-09-04 | 18:50:00 WIB
+================================================================================
+
+1. MODUL AUTENTIKASI & PENGGUNA (AUTH)
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 14:10:00 WIB
+- [TAMBAH]   Halaman Login dan Logout sistem (AuthController).
+- [TAMBAH]   Middleware proteksi route:
+             * 'guest' untuk halaman login.
+             * 'auth' untuk semua modul operasional aplikasi.
+- [TAMBAH]   View Login terintegrasi tema (resources/views/auth/login.blade.php).
+- [DATABASE] Tabel 'users' untuk data otentikasi admin/operator.
+- [DATABASE] Database Seeder untuk akun default administrator.
+
+2. MODUL DASHBOARD & RINGKASAN SISTEM
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 15:00:00 WIB
+- [TAMBAH]   Controller Dashboard (DashboardController).
+- [TAMBAH]   Widget ringkasan statistik keuangan:
+             * Total PAGU Anggaran
+             * Total Nilai Kontrak Berjalan
+             * Total Realisasi Anggaran Cair
+             * Sisa Saldo PAGU Anggaran
+- [TAMBAH]   Tabel ringkasan status kontrak terbaru & realisasi anggaran terakhir.
+- [TAMBAH]   Grafik / progress bar penyerapan pagu per rekening belanja.
+
+3. MODUL MASTER DATA
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 16:20:00 WIB
+A. Rekening Belanja (Master/RekeningBelanjaController)
+   - [TAMBAH]   CRUD Rekening Belanja dengan sistem Modal Bootstrap.
+   - [TAMBAH]   Pencatatan Kode Rekening dan Nama Rekening Belanja.
+   - [TAMBAH]   Validasi duplikasi kode rekening belanja.
+   - [DATABASE] Tabel 'rekening_belanjas' (migration: 2026_09_04_000001).
+
+B. PAGU Anggaran (Master/PaguAnggaranController)
+   - [TAMBAH]   CRUD PAGU Anggaran terhubung dengan Rekening Belanja.
+   - [TAMBAH]   Input Tahun Anggaran, Jumlah PAGU, dan Keterangan.
+   - [TAMBAH]   Perhitungan otomatis serapan pagu per tahun anggaran.
+   - [DATABASE] Tabel 'pagu_anggarans' (migration: 2026_09_04_000002).
+
+C. Pihak Rekanan / Vendor (Master/RekananController)
+   - [TAMBAH]   CRUD data rekanan / penyedia jasa via Modal Bootstrap.
+   - [TAMBAH]   Form input: Nama Rekanan, Direktur/Pimpinan, NPWP, Alamat, 
+                Nomor Kontak, Email, Nama Bank, & Nomor Rekening.
+   - [DATABASE] Tabel 'rekanans' (migration: 2026_09_04_000003).
+
+4. MODUL TRANSAKSI
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 17:45:00 WIB
+A. Kontrak Pekerjaan (Transaksi/KontrakController)
+   - [TAMBAH]   Manajemen Kontrak lengkap: Index, Create, Edit, Show, & Delete.
+   - [TAMBAH]   Integrasi relasi: Rekanan & PAGU Anggaran yang digunakan.
+   - [TAMBAH]   Perekaman atribut kontrak: Nomor Kontrak, Uraian Pekerjaan, 
+                Nilai Kontrak, Tanggal Mulai/Selesai, & Dokumen Pendukung.
+   - [TAMBAH]   Halaman Detail Kontrak (show.blade.php) dengan pelacakan progres 
+                dan riwayat pencairan terkait.
+   - [DATABASE] Tabel 'kontraks' (migration: 2026_09_04_000004).
+
+B. Realisasi Anggaran (Transaksi/RealisasiAnggaranController)
+   - [TAMBAH]   Pencatatan pencairan anggaran per kontrak & per PAGU.
+   - [TAMBAH]   Perekaman: Nomor Bukti/SPM/SP2D/Kuitansi, Tanggal Realisasi, 
+                Nominal Pencairan, Uraian, serta Lampiran Bukti Transaksi.
+   - [TAMBAH]   Validasi saldo batas maksimal PAGU & sisa pagu anggaran.
+   - [DATABASE] Tabel 'realisasi_anggarans' (migration: 2026_09_04_000005).
+
+5. MODUL LAPORAN & MONITORING
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 18:15:00 WIB
+- [TAMBAH]   Modul Laporan Anggaran (LaporanController).
+- [TAMBAH]   Rekapitulasi anggaran: Pagu vs Nilai Kontrak vs Realisasi Cair vs Sisa.
+
+6. TAMPILAN, LAYOUT & USER INTERFACE (UI/UX)
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-04 18:30:00 WIB
+- [TAMBAH]   Layout induk (resources/views/layouts/app.blade.php).
+- [TAMBAH]   Sidebar dinamis dengan indikator menu aktif (sidebar.blade.php).
+- [TAMBAH]   Header navigasi dengan profil pengguna & tombol logout (header.blade.php).
+- [TAMBAH]   Komponen notifikasi alert sukses/gagal (SweetAlert / Bootstrap Alert).
+- [TAMBAH]   Format Rupiah terstandarisasi untuk seluruh nominal keuangan.
+
+================================================================================
+PETUNJUK PENCATATAN PEMBARUAN BERIKUTNYA:
+================================================================================
+Setiap kali melakukan pembaruan kode, fitur, atau perbaikan bug:
+1. Buat blok versi baru di atas versi sebelumnya.
+   Format Header: [vX.X.X] - YYYY-MM-DD | HH:mm:ss WIB
+   Contoh       : [v1.1.1] - 2026-09-05 | 09:30:00 WIB
+2. Tambahkan timestamp waktu per modul atau per sub-item jika diperlukan.
+3. Gunakan tag [TAMBAH], [UBAH], [PERBAIKAN], [HAPUS], atau [DATABASE].
+4. Cantumkan file / controller / view / modul yang diubah untuk memudahkan pelacakan.
+5. Perbarui baris "Pembaruan Terakhir" pada header utama file ini.
+================================================================================

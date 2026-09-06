@@ -1,0 +1,87 @@
+<aside class="sidebar-wrapper" id="sidebar">
+    <!-- Brand -->
+    <a href="{{ route('dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="brand-text">
+            <h5>Opera Digital</h5>
+            <span>Monitoring Anggaran</span>
+        </div>
+    </a>
+
+    <!-- Menu Navigation -->
+    <div class="sidebar-menu">
+        <!-- Main Section -->
+        <div class="sidebar-heading">Utama</div>
+        <div class="nav-item-custom">
+            <a href="{{ route('dashboard') }}" class="nav-link-custom {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+
+        <!-- Master Section -->
+        <div class="sidebar-heading mt-3">Master Data</div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.profil.index') }}" class="nav-link-custom {{ request()->routeIs('master.profil.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-landmark"></i>
+                <span>Profil Instansi & Kop</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.kategori-rekening.index') }}" class="nav-link-custom {{ request()->routeIs('master.kategori-rekening.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-tags"></i>
+                <span>Kategori Rekening</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.rekening-belanja.index') }}" class="nav-link-custom {{ request()->routeIs('master.rekening-belanja.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Rekening Belanja</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.pagu-anggaran.index') }}" class="nav-link-custom {{ request()->routeIs('master.pagu-anggaran.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-coins"></i>
+                <span>PAGU Anggaran</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.bank.index') }}" class="nav-link-custom {{ request()->routeIs('master.bank.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-building-columns"></i>
+                <span>Master Bank</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.rekanan.index') }}" class="nav-link-custom {{ request()->routeIs('master.rekanan.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-building-user"></i>
+                <span>Pihak Rekanan</span>
+            </a>
+        </div>
+
+        <!-- Transaksi Section -->
+        <div class="sidebar-heading mt-3">Transaksi</div>
+        <div class="nav-item-custom">
+            <a href="{{ route('transaksi.kontrak.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.kontrak.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>Kontrak</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('transaksi.realisasi.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.realisasi.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                <span>Realisasi Anggaran</span>
+            </a>
+        </div>
+
+        <!-- Laporan Section -->
+        <div class="sidebar-heading mt-3">Laporan</div>
+        <div class="nav-item-custom">
+            <a href="{{ route('laporan.index') }}" class="nav-link-custom {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Laporan Anggaran</span>
+            </a>
+        </div>
+    </div>
+</aside>

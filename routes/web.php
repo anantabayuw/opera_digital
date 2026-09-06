@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\Master\BankController;
+use App\Http\Controllers\Master\KategoriRekeningController;
+use App\Http\Controllers\Master\PaguAnggaranController;
+use App\Http\Controllers\Master\ProfilPerusahaanController;
+use App\Http\Controllers\Master\RekananController;
+use App\Http\Controllers\Master\RekeningBelanjaController;
+use App\Http\Controllers\Transaksi\KontrakController;
+use App\Http\Controllers\Transaksi\RealisasiAnggaranController;
+use Illuminate\Support\Facades\Route;
+
+// Guest Routes
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+});
+
+// Authenticated Routes
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/', function () {
+        return redirect()->route('dashboard');
+    });
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Master Data (CRUD via Bootstrap Modal & Settings)
+    Route::prefix('master')->name('master.')->group(function () {
+        Route::get('profil', [ProfilPerusahaanController::class, 'index'])->name('profil.index');
+        Route::put('profil', [ProfilPerusahaanController::class, 'update'])->name('profil.update');
+        Route::resource('kategori-rekening', KategoriRekeningController::class)->except(['create', 'edit', 'show']);
+        Route::resource('rekening-belanja', RekeningBelanjaController::class)->except(['create', 'edit', 'show']);
+        Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
+        Route::resource('bank', BankController::class)->except(['create', 'edit', 'show']);
+        Route::resource('rekanan', RekananController::class)->except(['create', 'edit', 'show']);
+    });
+
+    // Transaksi (CRUD)
+    Route::prefix('transaksi')->name('transaksi.')->group(function () {
+        Route::get('kontrak/{kontrak}/cetak', [KontrakController::class, 'cetak'])->name('kontrak.cetak');
+        Route::resource('kontrak', KontrakController::class);
+        Route::resource('realisasi', RealisasiAnggaranController::class);
+    });
+
+    // Laporan (Placeholder)
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+});
