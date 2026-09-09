@@ -103,7 +103,7 @@
                         <label class="form-label" for="jumlah_realisasi">Jumlah Realisasi Nominal (Rp) <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light fw-bold text-dark">Rp</span>
-                            <input type="number" step="0.01" class="form-control fw-bold text-success" id="jumlah_realisasi" name="jumlah_realisasi" value="{{ old('jumlah_realisasi', $realisasi->jumlah_realisasi) }}" required>
+                            <input type="number" step="0.01" min="0" class="form-control fw-bold text-success" id="jumlah_realisasi" name="jumlah_realisasi" value="{{ old('jumlah_realisasi', $realisasi->jumlah_realisasi) }}" required>
                         </div>
                         <small class="text-muted">Nominal anggaran belanja yang dicairkan/dibayarkan.</small>
                     </div>

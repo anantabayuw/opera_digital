@@ -242,6 +242,47 @@ class MonitoringAnggaranTest extends TestCase
         $resLap->assertSee('Laporan Realisasi Anggaran');
     }
 
+    public function test_realisasi_anggaran_can_input_zero_nominal(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+        $noRealZero = 'SP2D-ZERO-' . rand(1000, 9999);
+
+        // Store with 0 nominal
+        $resStore = $this->actingAs($user)->post('/transaksi/realisasi', [
+            'nomor_realisasi' => $noRealZero,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 0,
+            'realisasi_fisik_persen' => 10.0,
+            'realisasi_fisik_uraian' => 'Uji coba realisasi fisik dengan nominal Rp 0',
+            'jenis_pembayaran' => 'LS (Langsung)',
+            'keterangan' => 'Realisasi administrasi nominal 0',
+        ]);
+
+        $resStore->assertRedirect('/transaksi/realisasi');
+        $real = RealisasiAnggaran::where('nomor_realisasi', $noRealZero)->first();
+        $this->assertNotNull($real);
+        $this->assertEquals(0, (float) $real->jumlah_realisasi);
+
+        // Update with 0 nominal
+        $resUpdate = $this->actingAs($user)->put('/transaksi/realisasi/' . $real->id, [
+            'nomor_realisasi' => $noRealZero,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 0,
+            'realisasi_fisik_persen' => 15.0,
+            'keterangan' => 'Updated nominal 0',
+        ]);
+
+        $resUpdate->assertRedirect('/transaksi/realisasi');
+        $real->refresh();
+        $this->assertEquals(0, (float) $real->jumlah_realisasi);
+
+        // Cleanup
+        $real->delete();
+    }
+
     public function test_pagu_anggaran_histori_json_and_html(): void
     {
         $user = User::where('email', 'admin@opera.digital')->first();
