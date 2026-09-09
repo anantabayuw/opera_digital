@@ -79,7 +79,7 @@
 
                     <!-- Rekanan Penerima -->
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="rekanan_id">Pihak Rekanan / Penerima Pembayaran</label>
+                        <label class="form-label" for="rekanan_id">Vendor</label>
                         <select class="form-select select2" id="rekanan_id" name="rekanan_id" data-placeholder="-- Cari & Pilih Rekanan --">
                             <option value="">-- Pilih Rekanan (Jika Ada) --</option>
                             @foreach($rekanans as $rek)
