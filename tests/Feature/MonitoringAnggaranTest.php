@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\KategoriRekening;
 use App\Models\Kontrak;
 use App\Models\PaguAnggaran;
+use App\Models\PergeseranPagu;
 use App\Models\RealisasiAnggaran;
 use App\Models\Rekanan;
 use App\Models\RekeningBelanja;
@@ -240,4 +241,393 @@ class MonitoringAnggaranTest extends TestCase
         $resLap->assertStatus(200);
         $resLap->assertSee('Laporan Realisasi Anggaran');
     }
+
+    public function test_pagu_anggaran_histori_json_and_html(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+
+        // 1. HTML View
+        $resHtml = $this->actingAs($user)->get('/master/pagu-anggaran/' . $pagu->id . '/histori');
+        $resHtml->assertStatus(200);
+        $resHtml->assertSee('Riwayat Realisasi PAGU Anggaran');
+        $resHtml->assertSee('Nilai PAGU Asli');
+        $resHtml->assertSee('Sisa PAGU Tersedia');
+
+        // 2. JSON AJAX View
+        $resJson = $this->actingAs($user)->getJson('/master/pagu-anggaran/' . $pagu->id . '/histori');
+        $resJson->assertStatus(200);
+        $resJson->assertJsonStructure([
+            'success',
+            'pagu' => [
+                'id',
+                'tahun_anggaran',
+                'kode_rekening',
+                'nama_rekening',
+                'jumlah_pagu',
+                'total_realisasi',
+                'sisa_anggaran',
+                'persentase_realisasi',
+            ],
+            'realisasis',
+            'kontraks',
+        ]);
+        $resJson->assertJson(['success' => true]);
+    }
+
+    public function test_kontrak_create_and_edit_screens_display_pagu_asli_and_sisa(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+        $kontrak = Kontrak::first();
+
+        // 1. Create form
+        $resCreate = $this->actingAs($user)->get('/transaksi/kontrak/create');
+        $resCreate->assertStatus(200);
+        $resCreate->assertSee('Buat Kontrak Pengadaan Baru');
+        $resCreate->assertSee('Pagu Asli:');
+        $resCreate->assertSee('Sisa:');
+        $resCreate->assertSee('Lihat Riwayat Realisasi Pagu');
+
+        // 2. Edit form
+        $resEdit = $this->actingAs($user)->get('/transaksi/kontrak/' . $kontrak->id . '/edit');
+        $resEdit->assertStatus(200);
+        $resEdit->assertSee('Edit Kontrak Pengadaan');
+        $resEdit->assertSee('Pagu Asli:');
+        $resEdit->assertSee('Sisa:');
+    }
+
+    public function test_kontrak_status_otomatis_selesai_dan_kembali_berjalan(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+        $rek = Rekanan::first();
+
+        // 1. Buat Kontrak baru bernilai 10.000.000
+        $nomorKontrak = 'KTR-TEST-' . rand(1000, 9999);
+        $kontrak = Kontrak::create([
+            'nomor_kontrak' => $nomorKontrak,
+            'tanggal_kontrak' => now()->toDateString(),
+            'rekanan_id' => $rek->id,
+            'pagu_anggaran_id' => $pagu->id,
+            'nama_pekerjaan' => 'Pekerjaan Uji Coba Status',
+            'nilai_kontrak' => 10000000.00,
+            'status' => 'berjalan',
+        ]);
+
+        $this->assertEquals('berjalan', $kontrak->fresh()->status);
+
+        // 2. Buat Realisasi Pertama (Sebagian: 4.000.000)
+        $realisasi1 = RealisasiAnggaran::create([
+            'nomor_realisasi' => 'REAL-TEST-' . rand(1000, 9999),
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'kontrak_id' => $kontrak->id,
+            'rekanan_id' => $rek->id,
+            'jumlah_realisasi' => 4000000.00,
+            'jenis_pembayaran' => 'Termin 1',
+        ]);
+
+        // Status masih 'berjalan' karena sisa 6.000.000
+        $this->assertEquals('berjalan', $kontrak->fresh()->status);
+        $this->assertEquals(6000000.00, (float)$kontrak->fresh()->sisa_pembayaran);
+
+        // 3. Buat Realisasi Kedua (Pelunasan: 6.000.000)
+        $realisasi2 = RealisasiAnggaran::create([
+            'nomor_realisasi' => 'REAL-TEST-' . rand(1000, 9999),
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'kontrak_id' => $kontrak->id,
+            'rekanan_id' => $rek->id,
+            'jumlah_realisasi' => 6000000.00,
+            'jenis_pembayaran' => 'Pelunasan 100%',
+        ]);
+
+        // Status harus otomatis berubah menjadi 'selesai'
+        $this->assertEquals('selesai', $kontrak->fresh()->status);
+        $this->assertEquals(0, (float)$kontrak->fresh()->sisa_pembayaran);
+
+        // 4. Dropdown Realisasi Create TIDAK memunculkan nomor kontrak yang sudah lunas ini
+        $resCreate = $this->actingAs($user)->get('/transaksi/realisasi/create');
+        $resCreate->assertStatus(200);
+        $resCreate->assertDontSee($nomorKontrak);
+
+        // 5. Jika Realisasi Pelunasan dihapus, status kontrak kembali 'berjalan'
+        $realisasi2->delete();
+        $this->assertEquals('berjalan', $kontrak->fresh()->status);
+        $this->assertEquals(6000000.00, (float)$kontrak->fresh()->sisa_pembayaran);
+
+        // Sekarang pada form create nomor kontrak muncul kembali
+        $resCreate2 = $this->actingAs($user)->get('/transaksi/realisasi/create');
+        $resCreate2->assertStatus(200);
+        $resCreate2->assertSee($nomorKontrak);
+
+        // Cleanup
+        $realisasi1->delete();
+        $kontrak->delete();
+    }
+
+    public function test_dashboard_displays_kontrak_selesai_and_belum_selesai(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+
+        $response = $this->actingAs($user)->get('/dashboard');
+        $response->assertStatus(200);
+        $response->assertSee('Kontrak Selesai');
+        $response->assertSee('Kontrak Belum Selesai');
+        $response->assertSee('Total Kontrak Pengadaan');
+    }
+
+    public function test_pergeseran_pagu_crud_and_saldo_adjustment(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagus = PaguAnggaran::take(2)->get();
+        $paguAsal = $pagus[0];
+        $paguTujuan = $pagus[1];
+
+        $paguAsalAwal = (float) $paguAsal->jumlah_pagu;
+        $paguTujuanAwal = (float) $paguTujuan->jumlah_pagu;
+
+        // 1. Index Pergeseran
+        $resIndex = $this->actingAs($user)->get('/transaksi/pergeseran-pagu');
+        $resIndex->assertStatus(200);
+        $resIndex->assertSee('Transaksi Pergeseran PAGU Anggaran');
+
+        // 2. Create Screen
+        $resCreate = $this->actingAs($user)->get('/transaksi/pergeseran-pagu/create');
+        $resCreate->assertStatus(200);
+        $resCreate->assertSee('Input Pergeseran PAGU Anggaran');
+
+        // 3. Store Pergeseran (Geser 5.000.000 dari Asal ke Tujuan)
+        $nomorPgs = 'PGS-TEST-' . rand(1000, 9999);
+        $nominalGeser = 5000000.00;
+
+        $resStore = $this->actingAs($user)->post('/transaksi/pergeseran-pagu', [
+            'nomor_pergeseran' => $nomorPgs,
+            'tanggal_pergeseran' => now()->toDateString(),
+            'pagu_anggaran_asal_id' => $paguAsal->id,
+            'pagu_anggaran_tujuan_id' => $paguTujuan->id,
+            'nominal_pergeseran' => $nominalGeser,
+            'dasar_pergeseran' => 'Nota Dinas Pengujian',
+            'keterangan' => 'Pengujian otomatis pergeseran pagu',
+        ]);
+
+        $resStore->assertRedirect('/transaksi/pergeseran-pagu');
+        $this->assertDatabaseHas('pergeseran_pagus', ['nomor_pergeseran' => $nomorPgs]);
+
+        // Cek bahwa saldo PAGU Asal berkurang dan PAGU Tujuan bertambah
+        $this->assertEquals($paguAsalAwal - $nominalGeser, (float) $paguAsal->fresh()->jumlah_pagu);
+        $this->assertEquals($paguTujuanAwal + $nominalGeser, (float) $paguTujuan->fresh()->jumlah_pagu);
+
+        $pergeseran = PergeseranPagu::where('nomor_pergeseran', $nomorPgs)->first();
+
+        // 4. Show & Cetak
+        $resShow = $this->actingAs($user)->get('/transaksi/pergeseran-pagu/' . $pergeseran->id);
+        $resShow->assertStatus(200);
+        $resShow->assertSee($nomorPgs);
+
+        $resCetak = $this->actingAs($user)->get('/transaksi/pergeseran-pagu/' . $pergeseran->id . '/cetak');
+        $resCetak->assertStatus(200);
+        $resCetak->assertSee('BERITA ACARA PERGESERAN PAGU ANGGARAN');
+
+        // 5. Histori PAGU menampilkan data pergeseran
+        $resHistoriJson = $this->actingAs($user)->getJson('/master/pagu-anggaran/' . $paguAsal->id . '/histori');
+        $resHistoriJson->assertStatus(200);
+        $resHistoriJson->assertJsonFragment(['nomor_pergeseran' => $nomorPgs]);
+
+        // 6. Delete Pergeseran -> Saldo kedua PAGU harus kembali seperti semula
+        $resDelete = $this->actingAs($user)->delete('/transaksi/pergeseran-pagu/' . $pergeseran->id);
+        $resDelete->assertRedirect('/transaksi/pergeseran-pagu');
+        $this->assertDatabaseMissing('pergeseran_pagus', ['id' => $pergeseran->id]);
+
+        $this->assertEquals($paguAsalAwal, (float) $paguAsal->fresh()->jumlah_pagu);
+        $this->assertEquals($paguTujuanAwal, (float) $paguTujuan->fresh()->jumlah_pagu);
+    }
+
+    public function test_automatic_pergeseran_generated_when_realisasi_uses_different_pagu(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagus = PaguAnggaran::take(2)->get();
+        $paguKontrak = $pagus[0];
+        $paguLain = $pagus[1];
+        $rek = Rekanan::first();
+
+        // 1. Buat Kontrak yang terdaftar di $paguKontrak
+        $kontrak = Kontrak::create([
+            'nomor_kontrak' => 'KTR-CROSS-' . rand(1000, 9999),
+            'tanggal_kontrak' => now()->toDateString(),
+            'rekanan_id' => $rek->id,
+            'pagu_anggaran_id' => $paguKontrak->id,
+            'nama_pekerjaan' => 'Pekerjaan Lintas Pagu',
+            'nilai_kontrak' => 20000000.00,
+            'status' => 'berjalan',
+        ]);
+
+        // 2. Buat Realisasi menggunakan $paguLain (rekening lain)
+        $noReal = 'SP2D-CROSS-' . rand(1000, 9999);
+        $nominalReal = 7500000.00;
+
+        $resStore = $this->actingAs($user)->post('/transaksi/realisasi', [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $paguLain->id, // Mengambil bukan dari pagu asli kontrak
+            'kontrak_id' => $kontrak->id,
+            'rekanan_id' => $rek->id,
+            'jumlah_realisasi' => $nominalReal,
+            'jenis_pembayaran' => 'Termin 1',
+        ]);
+
+        $resStore->assertRedirect('/transaksi/realisasi');
+        $realisasi = RealisasiAnggaran::where('nomor_realisasi', $noReal)->first();
+        $this->assertNotNull($realisasi);
+
+        // 3. Pastikan PergeseranPagu tercatat secara otomatis
+        $this->assertDatabaseHas('pergeseran_pagus', [
+            'realisasi_anggaran_id' => $realisasi->id,
+            'pagu_anggaran_asal_id' => $paguLain->id,
+            'pagu_anggaran_tujuan_id' => $paguKontrak->id,
+            'nominal_pergeseran' => $nominalReal,
+        ]);
+
+        $pergeseran = PergeseranPagu::where('realisasi_anggaran_id', $realisasi->id)->first();
+        $this->assertNotNull($pergeseran);
+        $this->assertStringContainsString($noReal, $pergeseran->nomor_pergeseran);
+
+        // 4. Update Realisasi agar kembali menggunakan pagu asli kontrak
+        $resUpdate = $this->actingAs($user)->put('/transaksi/realisasi/' . $realisasi->id, [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $paguKontrak->id, // Kembali ke pagu asli
+            'kontrak_id' => $kontrak->id,
+            'rekanan_id' => $rek->id,
+            'jumlah_realisasi' => $nominalReal,
+            'jenis_pembayaran' => 'Termin 1',
+        ]);
+
+        $resUpdate->assertRedirect('/transaksi/realisasi');
+
+        // Pastikan PergeseranPagu otomatis terhapus karena sudah tidak lintas pagu
+        $this->assertDatabaseMissing('pergeseran_pagus', [
+            'realisasi_anggaran_id' => $realisasi->id,
+        ]);
+
+        // 5. Update lagi ke pagu lain untuk memastikan tercipta kembali
+        $this->actingAs($user)->put('/transaksi/realisasi/' . $realisasi->id, [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $paguLain->id,
+            'kontrak_id' => $kontrak->id,
+            'rekanan_id' => $rek->id,
+            'jumlah_realisasi' => $nominalReal,
+            'jenis_pembayaran' => 'Termin 1',
+        ]);
+
+        $this->assertDatabaseHas('pergeseran_pagus', [
+            'realisasi_anggaran_id' => $realisasi->id,
+            'nominal_pergeseran' => $nominalReal,
+        ]);
+
+        // 6. Hapus Realisasi -> PergeseranPagu otomatis terhapus
+        $this->actingAs($user)->delete('/transaksi/realisasi/' . $realisasi->id);
+        $this->assertDatabaseMissing('pergeseran_pagus', [
+            'realisasi_anggaran_id' => $realisasi->id,
+        ]);
+
+        // Cleanup
+        $kontrak->delete();
+    }
+
+    public function test_kontrak_create_with_master_and_manual_rekanan(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+        $rek = Rekanan::first();
+
+        // 1. Create with Master Rekanan
+        $noKtrMaster = 'KTR-MST-' . rand(1000, 9999);
+        $resMaster = $this->actingAs($user)->post('/transaksi/kontrak', [
+            'nomor_kontrak' => $noKtrMaster,
+            'tanggal_kontrak' => now()->toDateString(),
+            'rekanan_tipe' => 'master',
+            'rekanan_id' => $rek->id,
+            'pagu_anggaran_id' => $pagu->id,
+            'nama_pekerjaan' => 'Pengadaan Server Master',
+            'nilai_kontrak' => 50000000.00,
+            'status' => 'berjalan',
+        ]);
+        $resMaster->assertRedirect('/transaksi/kontrak');
+        $ktrMaster = Kontrak::where('nomor_kontrak', $noKtrMaster)->first();
+        $this->assertNotNull($ktrMaster);
+        $this->assertEquals($rek->id, $ktrMaster->rekanan_id);
+        $this->assertEquals($rek->nama_perusahaan, $ktrMaster->nama_rekanan);
+        $this->assertFalse($ktrMaster->is_rekanan_manual);
+
+        // 2. Create with Manual / Free-text Rekanan
+        $noKtrManual = 'KTR-MAN-' . rand(1000, 9999);
+        $namaVendorBebas = 'CV Mandiri Solusindo Bebas ' . rand(100, 999);
+        $resManual = $this->actingAs($user)->post('/transaksi/kontrak', [
+            'nomor_kontrak' => $noKtrManual,
+            'tanggal_kontrak' => now()->toDateString(),
+            'rekanan_tipe' => 'manual',
+            'rekanan_nama_manual' => $namaVendorBebas,
+            'rekanan_pimpinan_manual' => 'Budi Santoso',
+            'rekanan_alamat_manual' => 'Jl. Bebas No. 45',
+            'rekanan_bank_manual' => 'Bank Mandiri',
+            'rekanan_rekening_manual' => '987654321',
+            'pagu_anggaran_id' => $pagu->id,
+            'nama_pekerjaan' => 'Pengadaan Jasa Bebas',
+            'nilai_kontrak' => 30000000.00,
+            'status' => 'berjalan',
+        ]);
+        $resManual->assertRedirect('/transaksi/kontrak');
+        $ktrManual = Kontrak::where('nomor_kontrak', $noKtrManual)->first();
+        $this->assertNotNull($ktrManual);
+        $this->assertNull($ktrManual->rekanan_id);
+        $this->assertEquals($namaVendorBebas, $ktrManual->nama_rekanan);
+        $this->assertEquals('Budi Santoso', $ktrManual->nama_pimpinan_rekanan);
+        $this->assertEquals('Bank Mandiri', $ktrManual->bank_rekanan);
+        $this->assertTrue($ktrManual->is_rekanan_manual);
+
+        // 3. Test Cetak SPK untuk manual vendor
+        $resCetak = $this->actingAs($user)->get('/transaksi/kontrak/' . $ktrManual->id . '/cetak');
+        $resCetak->assertStatus(200);
+        $resCetak->assertSee($namaVendorBebas);
+        $resCetak->assertSee('Budi Santoso');
+        $resCetak->assertSee('987654321');
+
+        // 4. Create with Manual AND Save to Master Database
+        $noKtrSaveMaster = 'KTR-SAVEMST-' . rand(1000, 9999);
+        $namaVendorBaru = 'PT Vendor Baru Ke Master ' . rand(100, 999);
+        $resSaveMaster = $this->actingAs($user)->post('/transaksi/kontrak', [
+            'nomor_kontrak' => $noKtrSaveMaster,
+            'tanggal_kontrak' => now()->toDateString(),
+            'rekanan_tipe' => 'manual',
+            'rekanan_nama_manual' => $namaVendorBaru,
+            'rekanan_pimpinan_manual' => 'Siti Rahma',
+            'simpan_ke_master_rekanan' => '1',
+            'pagu_anggaran_id' => $pagu->id,
+            'nama_pekerjaan' => 'Pengadaan Komputer Kantor',
+            'nilai_kontrak' => 15000000.00,
+            'status' => 'berjalan',
+        ]);
+        $resSaveMaster->assertRedirect('/transaksi/kontrak');
+        $ktrSaveMaster = Kontrak::where('nomor_kontrak', $noKtrSaveMaster)->first();
+        $this->assertNotNull($ktrSaveMaster);
+        $this->assertNotNull($ktrSaveMaster->rekanan_id);
+        $this->assertDatabaseHas('rekanans', [
+            'nama_perusahaan' => $namaVendorBaru,
+            'nama_pimpinan' => 'Siti Rahma',
+        ]);
+
+        // Cleanup
+        $ktrMaster->delete();
+        $ktrManual->delete();
+        $newRekId = $ktrSaveMaster->rekanan_id;
+        $ktrSaveMaster->delete();
+        if ($newRekId) {
+            Rekanan::where('id', $newRekId)->delete();
+        }
+    }
 }
+
+

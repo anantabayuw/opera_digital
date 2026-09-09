@@ -13,6 +13,9 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Pastikan status kontrak tersinkronisasi
+        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+
         $totalPagu = PaguAnggaran::sum('jumlah_pagu');
         $totalRealisasi = RealisasiAnggaran::sum('jumlah_realisasi');
         $sisaAnggaran = $totalPagu - $totalRealisasi;
@@ -20,6 +23,8 @@ class DashboardController extends Controller
 
         $totalKontrak = Kontrak::count();
         $totalKontrakNilai = Kontrak::sum('nilai_kontrak');
+        $kontrakSelesai = Kontrak::where('status', 'selesai')->count();
+        $kontrakBelumSelesai = Kontrak::where('status', 'berjalan')->count();
         $totalRekanan = Rekanan::count();
         $totalRekening = RekeningBelanja::count();
 
@@ -40,6 +45,8 @@ class DashboardController extends Controller
             'persenRealisasi',
             'totalKontrak',
             'totalKontrakNilai',
+            'kontrakSelesai',
+            'kontrakBelumSelesai',
             'totalRekanan',
             'totalRekening',
             'recentRealisasi',

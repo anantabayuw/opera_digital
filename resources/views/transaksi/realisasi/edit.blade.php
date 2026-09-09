@@ -50,11 +50,27 @@
                         <select class="form-select select2" id="kontrak_id" name="kontrak_id" data-placeholder="-- Pilih Kontrak Kerja --">
                             <option value="">-- Tanpa Kontrak (Non-Kontrak / UP / GU) --</option>
                             @foreach($kontraks as $ktr)
-                                <option value="{{ $ktr->id }}" data-pagu="{{ $ktr->pagu_anggaran_id }}" data-rekanan="{{ $ktr->rekanan_id }}" {{ old('kontrak_id', $realisasi->kontrak_id) == $ktr->id ? 'selected' : '' }}>
+                                <option value="{{ $ktr->id }}" data-pagu="{{ $ktr->pagu_anggaran_id }}" data-pagu-nama="{{ $ktr->paguAnggaran->rekeningBelanja->nama_rekening ?? ('PAGU #' . $ktr->pagu_anggaran_id) }}" data-rekanan="{{ $ktr->rekanan_id }}" {{ old('kontrak_id', $realisasi->kontrak_id) == $ktr->id ? 'selected' : '' }}>
                                     {{ $ktr->nomor_kontrak }} - {{ $ktr->nama_pekerjaan }}
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <!-- Alert Pergeseran Otomatis -->
+                    <div class="col-12" id="alertPergeseranOtomatis" style="display: none;">
+                        <div class="alert alert-warning border-start border-warning border-4 shadow-sm mb-0">
+                            <div class="d-flex align-items-center">
+                                <i class="fa-solid fa-shuffle fs-4 me-3 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Terdeteksi Realisasi Menggunakan Rekening/PAGU Lain (Pergeseran PAGU)</h6>
+                                    <p class="mb-0 small text-dark">
+                                        Kontrak ini terdaftar pada <span class="badge bg-secondary fw-semibold" id="labelPaguKontrak">-</span>, namun Anda memilih pos anggaran realisasi <span class="badge bg-primary fw-semibold" id="labelPaguRealisasi">-</span>.
+                                        Sistem akan <strong>secara otomatis mencatat & memperbarui Riwayat Pergeseran PAGU</strong> atas transaksi ini.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="col-12 col-md-6">
@@ -140,18 +156,39 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        function checkPergeseranAlert() {
+            let selectedKontrak = $('#kontrak_id').find(':selected');
+            let kontrakPaguId = selectedKontrak.data('pagu');
+            let kontrakPaguNama = selectedKontrak.data('pagu-nama');
+            let realisasiPaguId = $('#pagu_anggaran_id').val();
+            let realisasiPaguText = $('#pagu_anggaran_id').find(':selected').text().trim();
+
+            if (kontrakPaguId && realisasiPaguId && String(kontrakPaguId) !== String(realisasiPaguId)) {
+                $('#labelPaguKontrak').text(kontrakPaguNama || ('PAGU #' + kontrakPaguId));
+                $('#labelPaguRealisasi').text(realisasiPaguText || ('PAGU #' + realisasiPaguId));
+                $('#alertPergeseranOtomatis').slideDown();
+            } else {
+                $('#alertPergeseranOtomatis').slideUp();
+            }
+        }
+
         $('#kontrak_id').on('change', function() {
             let selected = $(this).find(':selected');
             let paguId = selected.data('pagu');
             let rekananId = selected.data('rekanan');
 
-            if (paguId) {
-                $('#pagu_anggaran_id').val(paguId).trigger('change');
-            }
             if (rekananId) {
                 $('#rekanan_id').val(rekananId).trigger('change');
             }
+            checkPergeseranAlert();
         });
+
+        $('#pagu_anggaran_id').on('change', function() {
+            checkPergeseranAlert();
+        });
+
+        // Trigger on initial page load for edit
+        setTimeout(checkPergeseranAlert, 300);
     });
 </script>
 @endpush

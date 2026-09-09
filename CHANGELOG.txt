@@ -4,8 +4,8 @@
                    Sistem Monitoring & Realisasi Anggaran
 ================================================================================
 Dibuat Pada           : 2026-09-04 18:50:00 WIB
-Pembaruan Terakhir    : 2026-09-04 21:08:00 WIB
-Status Versi          : v1.2.0 (Stable Release)
+Pembaruan Terakhir    : 2026-09-07 15:35:00 WIB
+Status Versi          : v1.3.0 (Stable Release)
 ================================================================================
 
 Format Standar Changelog:
@@ -14,6 +14,41 @@ Format Standar Changelog:
   [PERBAIKAN]: Perbaikan bug atau penanganan kesalahan logika
   [HAPUS]    : Penghapusan modul / kode / dependensi yang tidak digunakan
   [DATABASE] : Perubahan skema tabel, migration, atau seeder
+
+================================================================================
+[v1.3.0] - 2026-09-07 | 15:35:00 WIB
+================================================================================
+
+1. INFORMASI PAGU ASLI, SISA PAGU & RIWAYAT REALISASI PADA KONTRAK PENGADAAN
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-07 15:35:00 WIB
+- [UBAH]     Dropdown Sumber PAGU Anggaran pada form Buat Kontrak (create.blade.php) 
+             dan Edit Kontrak (edit.blade.php) menampilkan format label lengkap: 
+             Tahun, Kode Rekening, Nama Rekening, Nilai Pagu Asli, dan Sisa Pagu.
+- [TAMBAH]   Widget interaktif "Informasi PAGU Terpilih" (live summary card) yang 
+             menampilkan Pagu Asli, Total Realisasi Berjalan, Sisa Pagu Tersedia, 
+             dan persentase serapan anggaran secara real-time.
+- [TAMBAH]   Validasi dan peringatan real-time jika Nilai Kontrak yang diinput 
+             melebihi sisa pagu anggaran yang tersedia.
+- [TAMBAH]   Tombol shortcut "Lihat Riwayat Realisasi Pagu" pada form pengisian 
+             kontrak untuk melihat histori penggunaan pagu secara instan.
+
+2. MODUL RIWAYAT & DETAIL HISTORI REALISASI PAGU ANGGARAN
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-07 15:35:00 WIB
+- [TAMBAH]   Endpoint dan controller method 'histori' pada PaguAnggaranController 
+             (mendukung respons JSON untuk AJAX modal dan tampilan HTML penuh).
+- [TAMBAH]   Route baru: GET 'master/pagu-anggaran/{paguAnggaran}/histori'.
+- [TAMBAH]   Komponen Modal Riwayat PAGU (modal_histori.blade.php) memuat rincian:
+             * Ringkasan Alokasi Pagu Asli, Realisasi, Sisa Pagu, & Progress Serapan.
+             * Tabel Histori Realisasi / SP2D (Tanggal, No. Bukti, Uraian Keperluan, 
+               Kontrak Terkait, Rekanan/Penerima, Jumlah Realisasi, & Running Balance).
+             * Tabel Kontrak yang Terikat pada pagu tersebut.
+- [TAMBAH]   Tombol aksi "Histori Realisasi" pada tabel Master PAGU Anggaran 
+             (resources/views/master/pagu_anggaran/index.blade.php).
+- [TAMBAH]   Halaman riwayat penuh (resources/views/master/pagu_anggaran/histori.blade.php).
+- [TAMBAH]   Pengujian otomatis (Feature tests) untuk endpoint histori pagu serta 
+             tampilan form kontrak (13 tests passed, 91 assertions).
 
 ================================================================================
 [v1.2.0] - 2026-09-04 | 21:08:00 WIB

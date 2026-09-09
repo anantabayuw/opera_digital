@@ -42,6 +42,16 @@ class PaguAnggaran extends Model
         return $this->hasMany(RealisasiAnggaran::class, 'pagu_anggaran_id');
     }
 
+    public function pergeseranKeluar(): HasMany
+    {
+        return $this->hasMany(PergeseranPagu::class, 'pagu_anggaran_asal_id');
+    }
+
+    public function pergeseranMasuk(): HasMany
+    {
+        return $this->hasMany(PergeseranPagu::class, 'pagu_anggaran_tujuan_id');
+    }
+
     // Helper: Total Realisasi
     public function getTotalRealisasiAttribute()
     {

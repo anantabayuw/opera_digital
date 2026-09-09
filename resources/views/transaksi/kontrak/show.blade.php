@@ -81,8 +81,23 @@
                         <tr>
                             <td class="text-muted">Pihak Rekanan</td>
                             <td class="fw-semibold">
-                                <div>{{ $kontrak->rekanan->nama_perusahaan ?? '-' }}</div>
-                                <small class="text-muted">Pimpinan: {{ $kontrak->rekanan->nama_pimpinan ?? '-' }}</small>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span>{{ $kontrak->nama_rekanan }}</span>
+                                    @if($kontrak->is_rekanan_manual)
+                                        <span class="badge bg-secondary-subtle text-secondary border" style="font-size: 0.7rem;">Teks Bebas</span>
+                                    @else
+                                        <span class="badge bg-primary-subtle text-primary border" style="font-size: 0.7rem;">Master</span>
+                                    @endif
+                                </div>
+                                @if($kontrak->nama_pimpinan_rekanan)
+                                    <small class="text-muted d-block">Pimpinan: {{ $kontrak->nama_pimpinan_rekanan }}</small>
+                                @endif
+                                @if($kontrak->alamat_rekanan)
+                                    <small class="text-muted d-block">Alamat: {{ $kontrak->alamat_rekanan }}</small>
+                                @endif
+                                @if($kontrak->bank_rekanan || $kontrak->nomor_rekening_rekanan)
+                                    <small class="text-muted d-block">Bank: {{ $kontrak->bank_rekanan ?? '-' }} (No. Rek: {{ $kontrak->nomor_rekening_rekanan ?? '-' }})</small>
+                                @endif
                             </td>
                         </tr>
                         <tr>

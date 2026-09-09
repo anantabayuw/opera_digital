@@ -10,6 +10,7 @@ use App\Http\Controllers\Master\ProfilPerusahaanController;
 use App\Http\Controllers\Master\RekananController;
 use App\Http\Controllers\Master\RekeningBelanjaController;
 use App\Http\Controllers\Transaksi\KontrakController;
+use App\Http\Controllers\Transaksi\PergeseranPaguController;
 use App\Http\Controllers\Transaksi\RealisasiAnggaranController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,7 @@ Route::middleware('auth')->group(function () {
         Route::put('profil', [ProfilPerusahaanController::class, 'update'])->name('profil.update');
         Route::resource('kategori-rekening', KategoriRekeningController::class)->except(['create', 'edit', 'show']);
         Route::resource('rekening-belanja', RekeningBelanjaController::class)->except(['create', 'edit', 'show']);
+        Route::get('pagu-anggaran/{paguAnggaran}/histori', [PaguAnggaranController::class, 'histori'])->name('pagu-anggaran.histori');
         Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
         Route::resource('bank', BankController::class)->except(['create', 'edit', 'show']);
         Route::resource('rekanan', RekananController::class)->except(['create', 'edit', 'show']);
@@ -45,6 +47,8 @@ Route::middleware('auth')->group(function () {
         Route::get('kontrak/{kontrak}/cetak', [KontrakController::class, 'cetak'])->name('kontrak.cetak');
         Route::resource('kontrak', KontrakController::class);
         Route::resource('realisasi', RealisasiAnggaranController::class);
+        Route::get('pergeseran-pagu/{pergeseranPagu}/cetak', [PergeseranPaguController::class, 'cetak'])->name('pergeseran-pagu.cetak');
+        Route::resource('pergeseran-pagu', PergeseranPaguController::class);
     });
 
     // Laporan (Placeholder)

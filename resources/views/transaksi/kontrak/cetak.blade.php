@@ -397,42 +397,42 @@
                         <td width="30px" class="fw-bold">II.</td>
                         <td width="170px"><strong>Nama Perusahaan / Rekanan</strong></td>
                         <td width="15px">:</td>
-                        <td><strong>{{ $kontrak->rekanan->nama_perusahaan ?? '-' }}</strong></td>
+                        <td><strong>{{ $kontrak->nama_rekanan }}</strong></td>
                     </tr>
                     <tr>
                         <td></td>
                         <td>Nama Pimpinan / Direktur</td>
                         <td>:</td>
-                        <td><strong>{{ $kontrak->rekanan->nama_pimpinan ?? '-' }}</strong></td>
+                        <td><strong>{{ $kontrak->nama_pimpinan_rekanan ?? '-' }}</strong></td>
                     </tr>
                     <tr>
                         <td></td>
                         <td>Alamat Perusahaan</td>
                         <td>:</td>
-                        <td>{{ $kontrak->rekanan->alamat ?? '-' }}</td>
+                        <td>{{ $kontrak->alamat_rekanan ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td></td>
                         <td>Nomor Telepon / Email</td>
                         <td>:</td>
-                        <td>{{ $kontrak->rekanan->no_telepon ?? '-' }} / {{ $kontrak->rekanan->email ?? '-' }}</td>
+                        <td>{{ $kontrak->telepon_rekanan ?? '-' }} / {{ $kontrak->email_rekanan ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td></td>
                         <td>NPWP Perusahaan</td>
                         <td>:</td>
-                        <td>{{ $kontrak->rekanan->npwp ?? '-' }}</td>
+                        <td>{{ $kontrak->npwp_rekanan ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td></td>
                         <td>Rekening Pembayaran</td>
                         <td>:</td>
-                        <td>No. Rekening: <strong>{{ $kontrak->rekanan->nomor_rekening ?? '-' }}</strong> pada <strong>{{ $kontrak->rekanan->masterBank->nama_bank ?? $kontrak->rekanan->bank ?? 'Bank Terdaftar' }}</strong> a.n {{ $kontrak->rekanan->nama_perusahaan ?? '-' }}</td>
+                        <td>No. Rekening: <strong>{{ $kontrak->nomor_rekening_rekanan ?? '-' }}</strong> pada <strong>{{ $kontrak->bank_rekanan ?? 'Bank Terdaftar' }}</strong> a.n {{ $kontrak->nama_rekanan }}</td>
                     </tr>
                     <tr>
                         <td></td>
                         <td colspan="3" style="padding-top: 4px;">
-                            Bertindak untuk dan atas nama <strong>{{ $kontrak->rekanan->nama_perusahaan ?? 'Penyedia Jasa' }}</strong>, yang selanjutnya disebut sebagai <strong>PIHAK KEDUA</strong>.
+                            Bertindak untuk dan atas nama <strong>{{ $kontrak->nama_rekanan }}</strong>, yang selanjutnya disebut sebagai <strong>PIHAK KEDUA</strong>.
                         </td>
                     </tr>
                 </table>
@@ -514,14 +514,14 @@
                             <td>
                                 <div>Untuk dan atas nama:</div>
                                 <div class="fw-bold">PIHAK KEDUA (PENYEDIA)</div>
-                                <div class="fw-bold text-uppercase">{{ $kontrak->rekanan->nama_perusahaan ?? 'Penyedia Jasa' }}</div>
+                                <div class="fw-bold text-uppercase">{{ $kontrak->nama_rekanan }}</div>
                                 
                                 <div class="materai-box">
                                     Materai<br>Rp 10.000,-
                                 </div>
                                 <div style="height: 15px;"></div>
                                 
-                                <div class="signee-name">{{ $kontrak->rekanan->nama_pimpinan ?? '................................................' }}</div>
+                                <div class="signee-name">{{ $kontrak->nama_pimpinan_rekanan ?? '................................................' }}</div>
                                 <div class="signee-role">Direktur / Pimpinan Perusahaan</div>
                             </td>
                             <td>

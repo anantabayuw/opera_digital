@@ -48,7 +48,10 @@
                                 <td>
                                     <div class="fw-bold text-dark mb-1">{{ $item->nama_pekerjaan }}</div>
                                     <span class="badge bg-light text-dark border">
-                                        <i class="fa-solid fa-building me-1 text-primary"></i> {{ $item->rekanan->nama_perusahaan ?? '-' }}
+                                        <i class="fa-solid fa-building me-1 text-primary"></i> {{ $item->nama_rekanan }}
+                                        @if($item->is_rekanan_manual)
+                                            <span class="badge bg-secondary-subtle text-secondary border ms-1" style="font-size: 0.7rem;">Manual</span>
+                                        @endif
                                     </span>
                                 </td>
                                 <td>

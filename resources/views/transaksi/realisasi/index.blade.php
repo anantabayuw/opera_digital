@@ -22,13 +22,14 @@
                 <table class="table table-hover datatable align-middle w-100">
                     <thead>
                         <tr>
-                            <th width="5%">No</th>
-                            <th width="18%">Nomor & Tgl Realisasi</th>
-                            <th width="22%">Pos PAGU / Rekening</th>
-                            <th width="20%">Kontrak & Rekanan</th>
-                            <th width="10%">Jenis Bayar</th>
-                            <th width="15%" class="text-end">Nominal & Fisik</th>
-                            <th width="10%" class="text-center">Aksi</th>
+                            <th width="4%">No</th>
+                            <th width="15%">Nomor & Tgl Realisasi</th>
+                            <th width="18%">Pos PAGU / Rekening</th>
+                            <th width="16%">Kontrak & Rekanan</th>
+                            <th width="18%">Pekerjaan / Keterangan</th>
+                            <th width="8%">Jenis Bayar</th>
+                            <th width="13%" class="text-end">Nominal & Fisik</th>
+                            <th width="8%" class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -55,6 +56,20 @@
                                         </div>
                                     @else
                                         <span class="text-muted small">Non-Kontrak / Langsung</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($item->kontrak && $item->kontrak->nama_pekerjaan)
+                                        <div class="fw-semibold text-dark mb-1">
+                                            <i class="fa-solid fa-briefcase text-primary me-1"></i> {{ $item->kontrak->nama_pekerjaan }}
+                                        </div>
+                                    @endif
+                                    @if($item->keterangan)
+                                        <div class="small text-muted text-truncate" style="max-width: 220px;" title="{{ $item->keterangan }}">
+                                            {{ $item->keterangan }}
+                                        </div>
+                                    @elseif(!$item->kontrak || !$item->kontrak->nama_pekerjaan)
+                                        <span class="text-muted small">-</span>
                                     @endif
                                 </td>
                                 <td>

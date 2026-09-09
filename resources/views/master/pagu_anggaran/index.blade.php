@@ -23,12 +23,12 @@
                     <thead>
                         <tr>
                             <th width="5%">No</th>
-                            <th width="10%">Tahun</th>
-                            <th width="25%">Rekening Belanja</th>
-                            <th width="18%" class="text-end">Jumlah PAGU</th>
-                            <th width="18%" class="text-end">Realisasi</th>
-                            <th width="12%" class="text-center">Sisa / Serapan</th>
-                            <th width="12%" class="text-center">Aksi</th>
+                            <th width="8%">Tahun</th>
+                            <th width="24%">Rekening Belanja</th>
+                            <th width="16%" class="text-end">Jumlah PAGU Asli</th>
+                            <th width="15%" class="text-end">Total Realisasi</th>
+                            <th width="16%" class="text-center">Sisa PAGU / Serapan</th>
+                            <th width="16%" class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -52,23 +52,28 @@
                                         <small class="text-muted fst-italic">{{ $item->keterangan }}</small>
                                     @endif
                                 </td>
-                                <td class="text-end fw-bold text-dark">
+                                <td class="text-end fw-bold text-primary">
                                     Rp {{ number_format($item->jumlah_pagu, 0, ',', '.') }}
                                 </td>
-                                <td class="text-end fw-semibold text-success">
+                                <td class="text-end fw-semibold text-warning-emphasis">
                                     Rp {{ number_format($totalReal, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
-                                    <div class="small fw-bold {{ $sisa < 0 ? 'text-danger' : 'text-secondary' }}">
+                                    <div class="small fw-bold {{ $sisa < 0 ? 'text-danger' : 'text-success' }}">
                                         Rp {{ number_format($sisa, 0, ',', '.') }}
                                     </div>
                                     <div class="progress mt-1" style="height: 6px;">
-                                        <div class="progress-bar {{ $persen >= 100 ? 'bg-danger' : 'bg-success' }}" style="width: {{ min($persen, 100) }}%;"></div>
+                                        <div class="progress-bar {{ $persen >= 100 ? 'bg-danger' : ($persen >= 75 ? 'bg-warning' : 'bg-success') }}" style="width: {{ min($persen, 100) }}%;"></div>
                                     </div>
-                                    <small class="text-muted" style="font-size: 11px;">{{ $persen }}%</small>
+                                    <small class="text-muted" style="font-size: 11px;">{{ $persen }}% terealisasi</small>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-info rounded-2 me-1 btn-histori"
+                                            data-id="{{ $item->id }}"
+                                            title="Lihat Riwayat & Histori Pagu">
+                                            <i class="fa-solid fa-clock-rotate-left"></i>
+                                        </button>
                                         <button type="button" class="btn btn-outline-warning rounded-2 me-1 btn-edit" 
                                             data-id="{{ $item->id }}"
                                             data-tahun="{{ $item->tahun_anggaran }}"
@@ -95,6 +100,8 @@
         </div>
     </div>
 </div>
+
+@include('master.pagu_anggaran.modal_histori')
 
 <!-- Modal Tambah (Bootstrap 5 Modal) -->
 <div class="modal fade" id="modalTambah" tabindex="-1" aria-labelledby="modalTambahLabel" aria-hidden="true">
@@ -124,7 +131,7 @@
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="jumlah_pagu">Jumlah PAGU (Rp) <span class="text-danger">*</span></label>
+                            <label class="form-label" for="jumlah_pagu">Jumlah PAGU Asli (Rp) <span class="text-danger">*</span></label>
                             <input type="number" step="0.01" class="form-control" id="jumlah_pagu" name="jumlah_pagu" placeholder="Contoh: 100000000" required>
                         </div>
                         <div class="col-12">
@@ -173,7 +180,7 @@
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label" for="edit_jumlah_pagu">Jumlah PAGU (Rp) <span class="text-danger">*</span></label>
+                            <label class="form-label" for="edit_jumlah_pagu">Jumlah PAGU Asli (Rp) <span class="text-danger">*</span></label>
                             <input type="number" step="0.01" class="form-control" id="edit_jumlah_pagu" name="jumlah_pagu" required>
                         </div>
                         <div class="col-12">
@@ -197,6 +204,11 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        $('.btn-histori').on('click', function() {
+            let id = $(this).data('id');
+            showModalHistoriPagu(id);
+        });
+
         $('.btn-edit').on('click', function() {
             let id = $(this).data('id');
             let tahun = $(this).data('tahun');

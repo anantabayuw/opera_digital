@@ -17,6 +17,14 @@ class Kontrak extends Model
         'nomor_kontrak',
         'tanggal_kontrak',
         'rekanan_id',
+        'rekanan_nama_manual',
+        'rekanan_pimpinan_manual',
+        'rekanan_npwp_manual',
+        'rekanan_alamat_manual',
+        'rekanan_telepon_manual',
+        'rekanan_email_manual',
+        'rekanan_bank_manual',
+        'rekanan_rekening_manual',
         'pagu_anggaran_id',
         'nama_pekerjaan',
         'nilai_kontrak',
@@ -39,6 +47,84 @@ class Kontrak extends Model
     public function rekanan(): BelongsTo
     {
         return $this->belongsTo(Rekanan::class, 'rekanan_id');
+    }
+
+    // Helper: Cek apakah rekanan manual (teks bebas)
+    public function getIsRekananManualAttribute(): bool
+    {
+        return empty($this->rekanan_id) && !empty($this->rekanan_nama_manual);
+    }
+
+    // Helper: Nama Rekanan / Perusahaan
+    public function getNamaRekananAttribute(): string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->nama_perusahaan;
+        }
+        return $this->rekanan_nama_manual ?: '-';
+    }
+
+    // Helper: Nama Pimpinan / Direktur
+    public function getNamaPimpinanRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->nama_pimpinan;
+        }
+        return $this->rekanan_pimpinan_manual;
+    }
+
+    // Helper: Alamat Rekanan
+    public function getAlamatRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->alamat;
+        }
+        return $this->rekanan_alamat_manual;
+    }
+
+    // Helper: NPWP Rekanan
+    public function getNpwpRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->npwp;
+        }
+        return $this->rekanan_npwp_manual;
+    }
+
+    // Helper: No Telepon Rekanan
+    public function getTeleponRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->no_telepon;
+        }
+        return $this->rekanan_telepon_manual;
+    }
+
+    // Helper: Email Rekanan
+    public function getEmailRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->email;
+        }
+        return $this->rekanan_email_manual;
+    }
+
+    // Helper: Bank Rekanan
+    public function getBankRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->masterBank->nama_bank ?? $this->rekanan->bank;
+        }
+        return $this->rekanan_bank_manual;
+    }
+
+    // Helper: Nomor Rekening Rekanan
+    public function getNomorRekeningRekananAttribute(): ?string
+    {
+        if ($this->rekanan_id && $this->rekanan) {
+            return $this->rekanan->nomor_rekening;
+        }
+        return $this->rekanan_rekening_manual;
     }
 
     public function paguAnggaran(): BelongsTo
@@ -68,5 +154,28 @@ class Kontrak extends Model
     {
         if ($this->nilai_kontrak <= 0) return 0;
         return round(($this->total_realisasi / $this->nilai_kontrak) * 100, 2);
+    }
+
+    // Helper: Update status otomatis jika total realisasi sudah lunas/mencapai nilai kontrak
+    public function updateStatusOtomatis(): void
+    {
+        if ($this->status === 'dibatalkan') {
+            return;
+        }
+
+        $totalReal = (float) $this->realisasiAnggarans()->sum('jumlah_realisasi');
+        $nilaiKtr = (float) $this->nilai_kontrak;
+
+        if ($nilaiKtr > 0 && $totalReal >= $nilaiKtr) {
+            if ($this->status !== 'selesai') {
+                $this->status = 'selesai';
+                $this->saveQuietly();
+            }
+        } else {
+            if ($this->status === 'selesai') {
+                $this->status = 'berjalan';
+                $this->saveQuietly();
+            }
+        }
     }
 }

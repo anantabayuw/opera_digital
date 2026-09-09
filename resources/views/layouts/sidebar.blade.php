@@ -74,6 +74,12 @@
                 <span>Realisasi Anggaran</span>
             </a>
         </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('transaksi.pergeseran-pagu.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.pergeseran-pagu.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <span>Pergeseran PAGU</span>
+            </a>
+        </div>
 
         <!-- Laporan Section -->
         <div class="sidebar-heading mt-3">Laporan</div>

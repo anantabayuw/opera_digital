@@ -20,7 +20,7 @@
     <!-- CoolAdmin Stat Cards Overview -->
     <div class="row g-4 mb-4">
         <!-- Total PAGU -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="stat-card bg-grad-blue">
                 <div class="stat-icon"><i class="fa-solid fa-coins"></i></div>
                 <div class="stat-title">Total PAGU Anggaran</div>
@@ -30,7 +30,7 @@
         </div>
 
         <!-- Total Realisasi -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="stat-card bg-grad-green">
                 <div class="stat-icon"><i class="fa-solid fa-money-bill-trend-up"></i></div>
                 <div class="stat-title">Total Realisasi</div>
@@ -40,7 +40,7 @@
         </div>
 
         <!-- Sisa Anggaran -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="stat-card bg-grad-amber">
                 <div class="stat-icon"><i class="fa-solid fa-vault"></i></div>
                 <div class="stat-title">Sisa Anggaran</div>
@@ -49,13 +49,33 @@
             </div>
         </div>
 
-        <!-- Kontrak Berjalan -->
-        <div class="col-12 col-sm-6 col-xl-3">
+        <!-- Total Kontrak -->
+        <div class="col-12 col-md-6 col-xl-4">
             <div class="stat-card bg-grad-purple">
                 <div class="stat-icon"><i class="fa-solid fa-file-signature"></i></div>
-                <div class="stat-title">Total Kontrak</div>
+                <div class="stat-title">Total Kontrak Pengadaan</div>
                 <div class="stat-value">{{ $totalKontrak }} Kontrak</div>
-                <div class="stat-desc"><i class="fa-solid fa-building me-1"></i> {{ $totalRekanan }} Rekanan Terdaftar</div>
+                <div class="stat-desc"><i class="fa-solid fa-building me-1"></i> {{ $totalRekanan }} Rekanan | Nilai: Rp {{ number_format($totalKontrakNilai, 0, ',', '.') }}</div>
+            </div>
+        </div>
+
+        <!-- Kontrak Selesai -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="stat-card bg-grad-green">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-title">Kontrak Selesai</div>
+                <div class="stat-value">{{ $kontrakSelesai }} Kontrak</div>
+                <div class="stat-desc"><i class="fa-solid fa-check-double me-1"></i> Pembayaran Lunas (100% Terealisasi)</div>
+            </div>
+        </div>
+
+        <!-- Kontrak Belum Selesai -->
+        <div class="col-12 col-md-6 col-xl-4">
+            <div class="stat-card bg-grad-amber">
+                <div class="stat-icon"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div class="stat-title">Kontrak Belum Selesai</div>
+                <div class="stat-value">{{ $kontrakBelumSelesai }} Kontrak</div>
+                <div class="stat-desc"><i class="fa-solid fa-clock me-1"></i> Masih Dalam Proses / Berjalan</div>
             </div>
         </div>
     </div>

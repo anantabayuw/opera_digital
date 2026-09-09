@@ -24,7 +24,18 @@ class RealisasiAnggaranController extends Controller
     public function create()
     {
         $pagus = PaguAnggaran::with('rekeningBelanja')->get();
-        $kontraks = Kontrak::with('rekanan')->where('status', '!=', 'dibatalkan')->get();
+        
+        // Sinkronisasi status kontrak
+        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+
+        // Hanya kontrak yang berjalan dan masih ada sisa pembayaran yang dimunculkan
+        $kontraks = Kontrak::with(['rekanan', 'realisasiAnggarans'])
+            ->where('status', 'berjalan')
+            ->get()
+            ->filter(function ($ktr) {
+                return $ktr->sisa_pembayaran > 0;
+            });
+
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
 
         return view('transaksi.realisasi.create', compact('pagus', 'kontraks', 'rekanans'));
@@ -70,7 +81,12 @@ class RealisasiAnggaranController extends Controller
             }
         }
 
-        RealisasiAnggaran::create($validated);
+        $realisasi = RealisasiAnggaran::create($validated);
+
+        if (!empty($validated['kontrak_id'])) {
+            $kontrak = Kontrak::find($validated['kontrak_id']);
+            $kontrak?->updateStatusOtomatis();
+        }
 
         return redirect()->route('transaksi.realisasi.index')
             ->with('success', 'Transaksi Realisasi Anggaran berhasil disimpan.');
@@ -85,7 +101,23 @@ class RealisasiAnggaranController extends Controller
     public function edit(RealisasiAnggaran $realisasi)
     {
         $pagus = PaguAnggaran::with('rekeningBelanja')->get();
-        $kontraks = Kontrak::with('rekanan')->get();
+
+        // Sinkronisasi status kontrak
+        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+
+        // Tampilkan kontrak yang berjalan (sisa > 0) ATAU kontrak yang sedang terpilih di data realisasi ini
+        $kontraks = Kontrak::with(['rekanan', 'realisasiAnggarans'])
+            ->where(function ($query) use ($realisasi) {
+                $query->where('status', 'berjalan');
+                if ($realisasi->kontrak_id) {
+                    $query->orWhere('id', $realisasi->kontrak_id);
+                }
+            })
+            ->get()
+            ->filter(function ($ktr) use ($realisasi) {
+                return $ktr->id == $realisasi->kontrak_id || $ktr->sisa_pembayaran > 0;
+            });
+
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
 
         return view('transaksi.realisasi.edit', compact('realisasi', 'pagus', 'kontraks', 'rekanans'));
@@ -133,7 +165,16 @@ class RealisasiAnggaranController extends Controller
             }
         }
 
+        $oldKontrakId = $realisasi->kontrak_id;
+
         $realisasi->update($validated);
+
+        if (!empty($validated['kontrak_id'])) {
+            Kontrak::find($validated['kontrak_id'])?->updateStatusOtomatis();
+        }
+        if ($oldKontrakId && $oldKontrakId != ($validated['kontrak_id'] ?? null)) {
+            Kontrak::find($oldKontrakId)?->updateStatusOtomatis();
+        }
 
         return redirect()->route('transaksi.realisasi.index')
             ->with('success', 'Transaksi Realisasi Anggaran berhasil diperbarui.');
@@ -141,11 +182,17 @@ class RealisasiAnggaranController extends Controller
 
     public function destroy(RealisasiAnggaran $realisasi)
     {
+        $kontrakId = $realisasi->kontrak_id;
+
         if ($realisasi->bukti_dokumen && Storage::disk('public')->exists($realisasi->bukti_dokumen)) {
             Storage::disk('public')->delete($realisasi->bukti_dokumen);
         }
 
         $realisasi->delete();
+
+        if ($kontrakId) {
+            Kontrak::find($kontrakId)?->updateStatusOtomatis();
+        }
 
         return redirect()->route('transaksi.realisasi.index')
             ->with('success', 'Transaksi Realisasi Anggaran berhasil dihapus.');

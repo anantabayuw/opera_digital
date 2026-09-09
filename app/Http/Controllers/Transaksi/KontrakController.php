@@ -13,6 +13,9 @@ class KontrakController extends Controller
 {
     public function index()
     {
+        // Pastikan status kontrak tersinkronisasi dengan riwayat realisasi
+        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+
         $data = Kontrak::with(['rekanan', 'paguAnggaran.rekeningBelanja', 'realisasiAnggarans'])
             ->latest('tanggal_kontrak')
             ->get();
@@ -23,17 +26,21 @@ class KontrakController extends Controller
     public function create()
     {
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
-        $pagus = PaguAnggaran::with('rekeningBelanja')->where('tahun_anggaran', date('Y'))->orWhere('tahun_anggaran', '2026')->get();
+        $pagus = PaguAnggaran::with(['rekeningBelanja', 'realisasiAnggarans'])
+            ->orderBy('tahun_anggaran', 'desc')
+            ->latest()
+            ->get();
 
         return view('transaksi.kontrak.create', compact('rekanans', 'pagus'));
     }
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $rekananTipe = $request->input('rekanan_tipe', $request->filled('rekanan_id') ? 'master' : 'manual');
+
+        $rules = [
             'nomor_kontrak' => 'required|string|max:100|unique:kontraks,nomor_kontrak',
             'tanggal_kontrak' => 'required|date',
-            'rekanan_id' => 'required|exists:rekanans,id',
             'pagu_anggaran_id' => 'required|exists:pagu_anggarans,id',
             'nama_pekerjaan' => 'required|string',
             'nilai_kontrak' => 'required|numeric|min:0',
@@ -41,19 +48,69 @@ class KontrakController extends Controller
             'jangka_waktu_selesai' => 'nullable|date|after_or_equal:jangka_waktu_mulai',
             'status' => 'required|in:berjalan,selesai,dibatalkan',
             'keterangan' => 'nullable|string',
-        ], [
+        ];
+
+        if ($rekananTipe === 'manual') {
+            $rules['rekanan_nama_manual'] = 'required|string|max:255';
+            $rules['rekanan_pimpinan_manual'] = 'nullable|string|max:150';
+            $rules['rekanan_npwp_manual'] = 'nullable|string|max:50';
+            $rules['rekanan_alamat_manual'] = 'nullable|string';
+            $rules['rekanan_telepon_manual'] = 'nullable|string|max:30';
+            $rules['rekanan_email_manual'] = 'nullable|string|max:100';
+            $rules['rekanan_bank_manual'] = 'nullable|string|max:100';
+            $rules['rekanan_rekening_manual'] = 'nullable|string|max:100';
+            $rules['simpan_ke_master_rekanan'] = 'nullable|boolean';
+        } else {
+            $rules['rekanan_id'] = 'required|exists:rekanans,id';
+        }
+
+        $messages = [
             'nomor_kontrak.required' => 'Nomor kontrak wajib diisi.',
             'nomor_kontrak.unique' => 'Nomor kontrak sudah terdaftar.',
             'tanggal_kontrak.required' => 'Tanggal kontrak wajib diisi.',
-            'rekanan_id.required' => 'Pihak rekanan wajib dipilih.',
+            'rekanan_id.required' => 'Pihak rekanan master wajib dipilih.',
+            'rekanan_nama_manual.required' => 'Nama rekanan / vendor (teks bebas) wajib diisi.',
             'pagu_anggaran_id.required' => 'PAGU Anggaran wajib dipilih.',
             'nama_pekerjaan.required' => 'Nama pekerjaan / kegiatan wajib diisi.',
             'nilai_kontrak.required' => 'Nilai kontrak wajib diisi.',
             'nilai_kontrak.numeric' => 'Nilai kontrak harus angka valid.',
             'jangka_waktu_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-        ]);
+        ];
 
-        Kontrak::create($validated);
+        $validated = $request->validate($rules, $messages);
+
+        if ($rekananTipe === 'manual') {
+            if ($request->boolean('simpan_ke_master_rekanan')) {
+                // Simpan juga ke database Master Rekanan
+                $newRekanan = Rekanan::create([
+                    'nama_perusahaan' => $validated['rekanan_nama_manual'],
+                    'nama_pimpinan' => $validated['rekanan_pimpinan_manual'] ?? null,
+                    'npwp' => $validated['rekanan_npwp_manual'] ?? null,
+                    'alamat' => $validated['rekanan_alamat_manual'] ?? null,
+                    'no_telepon' => $validated['rekanan_telepon_manual'] ?? null,
+                    'email' => $validated['rekanan_email_manual'] ?? null,
+                    'bank' => $validated['rekanan_bank_manual'] ?? null,
+                    'nomor_rekening' => $validated['rekanan_rekening_manual'] ?? null,
+                ]);
+                $validated['rekanan_id'] = $newRekanan->id;
+            } else {
+                $validated['rekanan_id'] = null;
+            }
+        } else {
+            $validated['rekanan_nama_manual'] = null;
+            $validated['rekanan_pimpinan_manual'] = null;
+            $validated['rekanan_npwp_manual'] = null;
+            $validated['rekanan_alamat_manual'] = null;
+            $validated['rekanan_telepon_manual'] = null;
+            $validated['rekanan_email_manual'] = null;
+            $validated['rekanan_bank_manual'] = null;
+            $validated['rekanan_rekening_manual'] = null;
+        }
+
+        unset($validated['simpan_ke_master_rekanan']);
+
+        $kontrak = Kontrak::create($validated);
+        $kontrak->updateStatusOtomatis();
 
         return redirect()->route('transaksi.kontrak.index')
             ->with('success', 'Data Kontrak berhasil disimpan.');
@@ -61,6 +118,7 @@ class KontrakController extends Controller
 
     public function show(Kontrak $kontrak)
     {
+        $kontrak->updateStatusOtomatis();
         $kontrak->load(['rekanan', 'paguAnggaran.rekeningBelanja', 'realisasiAnggarans']);
         return view('transaksi.kontrak.show', compact('kontrak'));
     }
@@ -68,17 +126,21 @@ class KontrakController extends Controller
     public function edit(Kontrak $kontrak)
     {
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
-        $pagus = PaguAnggaran::with('rekeningBelanja')->get();
+        $pagus = PaguAnggaran::with(['rekeningBelanja', 'realisasiAnggarans'])
+            ->orderBy('tahun_anggaran', 'desc')
+            ->latest()
+            ->get();
 
         return view('transaksi.kontrak.edit', compact('kontrak', 'rekanans', 'pagus'));
     }
 
     public function update(Request $request, Kontrak $kontrak)
     {
-        $validated = $request->validate([
+        $rekananTipe = $request->input('rekanan_tipe', $request->filled('rekanan_id') ? 'master' : 'manual');
+
+        $rules = [
             'nomor_kontrak' => 'required|string|max:100|unique:kontraks,nomor_kontrak,' . $kontrak->id,
             'tanggal_kontrak' => 'required|date',
-            'rekanan_id' => 'required|exists:rekanans,id',
             'pagu_anggaran_id' => 'required|exists:pagu_anggarans,id',
             'nama_pekerjaan' => 'required|string',
             'nilai_kontrak' => 'required|numeric|min:0',
@@ -86,19 +148,69 @@ class KontrakController extends Controller
             'jangka_waktu_selesai' => 'nullable|date|after_or_equal:jangka_waktu_mulai',
             'status' => 'required|in:berjalan,selesai,dibatalkan',
             'keterangan' => 'nullable|string',
-        ], [
+        ];
+
+        if ($rekananTipe === 'manual') {
+            $rules['rekanan_nama_manual'] = 'required|string|max:255';
+            $rules['rekanan_pimpinan_manual'] = 'nullable|string|max:150';
+            $rules['rekanan_npwp_manual'] = 'nullable|string|max:50';
+            $rules['rekanan_alamat_manual'] = 'nullable|string';
+            $rules['rekanan_telepon_manual'] = 'nullable|string|max:30';
+            $rules['rekanan_email_manual'] = 'nullable|string|max:100';
+            $rules['rekanan_bank_manual'] = 'nullable|string|max:100';
+            $rules['rekanan_rekening_manual'] = 'nullable|string|max:100';
+            $rules['simpan_ke_master_rekanan'] = 'nullable|boolean';
+        } else {
+            $rules['rekanan_id'] = 'required|exists:rekanans,id';
+        }
+
+        $messages = [
             'nomor_kontrak.required' => 'Nomor kontrak wajib diisi.',
             'nomor_kontrak.unique' => 'Nomor kontrak sudah terdaftar.',
             'tanggal_kontrak.required' => 'Tanggal kontrak wajib diisi.',
-            'rekanan_id.required' => 'Pihak rekanan wajib dipilih.',
+            'rekanan_id.required' => 'Pihak rekanan master wajib dipilih.',
+            'rekanan_nama_manual.required' => 'Nama rekanan / vendor (teks bebas) wajib diisi.',
             'pagu_anggaran_id.required' => 'PAGU Anggaran wajib dipilih.',
             'nama_pekerjaan.required' => 'Nama pekerjaan / kegiatan wajib diisi.',
             'nilai_kontrak.required' => 'Nilai kontrak wajib diisi.',
             'nilai_kontrak.numeric' => 'Nilai kontrak harus angka valid.',
             'jangka_waktu_selesai.after_or_equal' => 'Tanggal selesai harus sama atau setelah tanggal mulai.',
-        ]);
+        ];
+
+        $validated = $request->validate($rules, $messages);
+
+        if ($rekananTipe === 'manual') {
+            if ($request->boolean('simpan_ke_master_rekanan')) {
+                // Simpan juga ke database Master Rekanan
+                $newRekanan = Rekanan::create([
+                    'nama_perusahaan' => $validated['rekanan_nama_manual'],
+                    'nama_pimpinan' => $validated['rekanan_pimpinan_manual'] ?? null,
+                    'npwp' => $validated['rekanan_npwp_manual'] ?? null,
+                    'alamat' => $validated['rekanan_alamat_manual'] ?? null,
+                    'no_telepon' => $validated['rekanan_telepon_manual'] ?? null,
+                    'email' => $validated['rekanan_email_manual'] ?? null,
+                    'bank' => $validated['rekanan_bank_manual'] ?? null,
+                    'nomor_rekening' => $validated['rekanan_rekening_manual'] ?? null,
+                ]);
+                $validated['rekanan_id'] = $newRekanan->id;
+            } else {
+                $validated['rekanan_id'] = null;
+            }
+        } else {
+            $validated['rekanan_nama_manual'] = null;
+            $validated['rekanan_pimpinan_manual'] = null;
+            $validated['rekanan_npwp_manual'] = null;
+            $validated['rekanan_alamat_manual'] = null;
+            $validated['rekanan_telepon_manual'] = null;
+            $validated['rekanan_email_manual'] = null;
+            $validated['rekanan_bank_manual'] = null;
+            $validated['rekanan_rekening_manual'] = null;
+        }
+
+        unset($validated['simpan_ke_master_rekanan']);
 
         $kontrak->update($validated);
+        $kontrak->updateStatusOtomatis();
 
         return redirect()->route('transaksi.kontrak.index')
             ->with('success', 'Data Kontrak berhasil diperbarui.');

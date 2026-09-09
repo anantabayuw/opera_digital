@@ -51,11 +51,30 @@
                         <select class="form-select select2" id="kontrak_id" name="kontrak_id" data-placeholder="-- Pilih Kontrak Kerja --">
                             <option value="">-- Tanpa Kontrak (Non-Kontrak / UP / GU) --</option>
                             @foreach($kontraks as $ktr)
-                                <option value="{{ $ktr->id }}" data-pagu="{{ $ktr->pagu_anggaran_id }}" data-rekanan="{{ $ktr->rekanan_id }}" {{ old('kontrak_id') == $ktr->id ? 'selected' : '' }}>
+                                <option value="{{ $ktr->id }}" 
+                                    data-pagu="{{ $ktr->pagu_anggaran_id }}" 
+                                    data-pagu-nama="[{{ $ktr->paguAnggaran->tahun_anggaran ?? '-' }}] {{ $ktr->paguAnggaran->rekeningBelanja->nama_rekening ?? '-' }}"
+                                    data-rekanan="{{ $ktr->rekanan_id }}" 
+                                    {{ old('kontrak_id') == $ktr->id ? 'selected' : '' }}>
                                     {{ $ktr->nomor_kontrak }} - {{ $ktr->nama_pekerjaan }} (Sisa: Rp {{ number_format($ktr->sisa_pembayaran, 0, ',', '.') }})
                                 </option>
                             @endforeach
                         </select>
+                    </div>
+
+                    <!-- Alert Pergeseran Otomatis jika PAGU berbeda -->
+                    <div id="alertPergeseranOtomatis" class="col-12" style="display: none;">
+                        <div class="alert alert-info border-info d-flex align-items-center gap-3 py-2 px-3 rounded-3 mb-0">
+                            <div class="rounded-circle bg-info bg-opacity-25 p-2 text-info">
+                                <i class="fa-solid fa-arrow-right-arrow-left fa-lg"></i>
+                            </div>
+                            <div>
+                                <strong class="text-dark d-block small">Pemberitahuan Pergeseran PAGU Otomatis:</strong>
+                                <span class="small text-muted">
+                                    Realisasi ini dicairkan dari pos PAGU berbeda dengan PAGU asli kontrak (<span class="fw-bold text-dark" id="infoPaguAsliKontrak">-</span>). Sistem akan mencatat transaksi <strong>Pergeseran PAGU secara otomatis</strong> pada menu Transaksi Pergeseran.
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Rekanan Penerima -->
@@ -139,6 +158,21 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
+        function checkPergeseranAlert() {
+            let ktrSelected = $('#kontrak_id').find(':selected');
+            let ktrId = ktrSelected.val();
+            let ktrPaguId = ktrSelected.data('pagu');
+            let ktrPaguNama = ktrSelected.data('pagu-nama');
+            let selectedPaguId = $('#pagu_anggaran_id').val();
+
+            if (ktrId && ktrPaguId && selectedPaguId && String(selectedPaguId) !== String(ktrPaguId)) {
+                $('#infoPaguAsliKontrak').text(ktrPaguNama || '-');
+                $('#alertPergeseranOtomatis').slideDown(200);
+            } else {
+                $('#alertPergeseranOtomatis').slideUp(150);
+            }
+        }
+
         $('#kontrak_id').on('change', function() {
             let selected = $(this).find(':selected');
             let paguId = selected.data('pagu');
@@ -150,7 +184,14 @@
             if (rekananId) {
                 $('#rekanan_id').val(rekananId).trigger('change');
             }
+            checkPergeseranAlert();
         });
+
+        $('#pagu_anggaran_id').on('change', function() {
+            checkPergeseranAlert();
+        });
+
+        checkPergeseranAlert();
     });
 </script>
 @endpush
