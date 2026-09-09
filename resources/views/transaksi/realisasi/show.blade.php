@@ -41,8 +41,18 @@
                             <div class="fw-semibold text-dark">{{ $realisasi->tanggal_realisasi->format('d F Y') }}</div>
                         </div>
                         <div class="col-12 col-sm-6">
-                            <label class="text-muted small">Jenis Mekanisme Pembayaran</label>
-                            <div><span class="badge bg-primary-subtle text-primary border">{{ $realisasi->jenis_pembayaran ?? 'LS' }}</span></div>
+                            <label class="text-muted small">Status Pembayaran</label>
+                            <div>
+                                @if($realisasi->jenis_pembayaran == 'Belum Membayar')
+                                    <span class="badge bg-danger-subtle text-danger border border-danger fs-6 px-3 py-1">
+                                        <i class="fa-solid fa-clock me-1"></i> Belum Membayar
+                                    </span>
+                                @else
+                                    <span class="badge bg-success-subtle text-success border border-success fs-6 px-3 py-1">
+                                        <i class="fa-solid fa-circle-check me-1"></i> {{ $realisasi->jenis_pembayaran ?: 'Sudah Membayar' }}
+                                    </span>
+                                @endif
+                            </div>
                         </div>
                         <div class="col-12 col-sm-6">
                             <label class="text-muted small">Jumlah Pencairan Dana (Nominal)</label>
@@ -57,6 +67,30 @@
                                 @endif
                             </div>
                         </div>
+
+                        <div class="col-12 col-sm-6">
+                            <label class="text-muted small">Status Kendala / Permasalahan</label>
+                            <div class="mt-1">
+                                @if($realisasi->permasalahan)
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border fs-6 px-3 py-1">
+                                        <i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> {{ $realisasi->permasalahan }}
+                                    </span>
+                                @else
+                                    <span class="badge bg-success-subtle text-success border">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Lancar (Tanpa Kendala)
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if($realisasi->uraian_permasalahan)
+                            <div class="col-12">
+                                <label class="text-muted small">Rincian Kendala & Solusi</label>
+                                <div class="p-2 bg-warning-subtle rounded-3 text-warning-emphasis border border-warning small">
+                                    <i class="fa-solid fa-circle-info me-1"></i> {{ $realisasi->uraian_permasalahan }}
+                                </div>
+                            </div>
+                        @endif
 
                         <hr class="my-2">
 

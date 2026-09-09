@@ -139,7 +139,7 @@
                             <thead>
                                 <tr>
                                     <th>Nomor / Tgl Realisasi</th>
-                                    <th>Jenis Pembayaran</th>
+                                    <th>Status Pembayaran</th>
                                     <th class="text-end">Jumlah</th>
                                     <th class="text-center">Aksi</th>
                                 </tr>
@@ -152,7 +152,15 @@
                                             <small class="text-muted">{{ $real->tanggal_realisasi->format('d/m/Y') }}</small>
                                         </td>
                                         <td>
-                                            <span class="badge bg-light text-dark border">{{ $real->jenis_pembayaran ?? '-' }}</span>
+                                            @if($real->jenis_pembayaran == 'Belum Membayar')
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                                    <i class="fa-solid fa-clock me-1"></i> Belum Membayar
+                                                </span>
+                                            @else
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                    <i class="fa-solid fa-circle-check me-1"></i> {{ $real->jenis_pembayaran ?: 'Sudah Membayar' }}
+                                                </span>
+                                            @endif
                                             @if($real->realisasi_fisik_persen > 0 || $real->realisasi_fisik_uraian)
                                                 <div class="small mt-1">
                                                     <span class="badge bg-primary-subtle text-primary border" title="{{ $real->realisasi_fisik_uraian }}">

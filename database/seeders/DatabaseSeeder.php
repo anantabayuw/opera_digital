@@ -10,6 +10,7 @@ use App\Models\Bank;
 use App\Models\Rekanan;
 use App\Models\Kontrak;
 use App\Models\RealisasiAnggaran;
+use App\Models\KategoriPermasalahan;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -29,6 +30,23 @@ class DatabaseSeeder extends Seeder
                 'role' => 'admin',
             ]
         );
+
+        // 1.1 Seed Kategori Permasalahan
+        $kategoriPermasalahanDefaults = [
+            ['nama_permasalahan' => 'Fisik', 'deskripsi' => 'Kendala pada fisik pekerjaan / lapangan'],
+            ['nama_permasalahan' => 'Dokumen', 'deskripsi' => 'Kendala kelengkapan berkas, administrasi, dan dokumen'],
+            ['nama_permasalahan' => 'Lambat', 'deskripsi' => 'Keterlambatan progres atau jadwal pelaksanaan'],
+            ['nama_permasalahan' => 'Anggaran', 'deskripsi' => 'Kendala alokasi, ketersediaan, atau pergeseran anggaran'],
+            ['nama_permasalahan' => 'Kontrak', 'deskripsi' => 'Kendala klausul, adendum, atau penandatanganan kontrak'],
+            ['nama_permasalahan' => 'Penyedia', 'deskripsi' => 'Kendala kinerja, respon, atau kapabilitas rekanan/vendor'],
+        ];
+
+        foreach ($kategoriPermasalahanDefaults as $kat) {
+            KategoriPermasalahan::firstOrCreate(
+                ['nama_permasalahan' => $kat['nama_permasalahan']],
+                ['deskripsi' => $kat['deskripsi']]
+            );
+        }
 
         // 2. Seed Master Bank
         $bankMandiri = Bank::create([
@@ -256,7 +274,7 @@ class DatabaseSeeder extends Seeder
             'kontrak_id' => $kontrak2->id,
             'rekanan_id' => $rek_cv2->id,
             'jumlah_realisasi' => 220000000.00,
-            'jenis_pembayaran' => 'LS (Langsung) - Pelunasan 100%',
+            'jenis_pembayaran' => 'Sudah Membayar',
             'keterangan' => 'Pembayaran lunas pengadaan server dan perangkat jaringan',
             'bukti_dokumen' => null,
         ]);
@@ -268,7 +286,7 @@ class DatabaseSeeder extends Seeder
             'kontrak_id' => $kontrak1->id,
             'rekanan_id' => $rek_pt1->id,
             'jumlah_realisasi' => 75000000.00,
-            'jenis_pembayaran' => 'Termin 1 (50%)',
+            'jenis_pembayaran' => 'Sudah Membayar',
             'keterangan' => 'Pembayaran uang muka dan laporan milestone 1 sistem',
             'bukti_dokumen' => null,
         ]);
@@ -280,7 +298,7 @@ class DatabaseSeeder extends Seeder
             'kontrak_id' => null,
             'rekanan_id' => null,
             'jumlah_realisasi' => 12500000.00,
-            'jenis_pembayaran' => 'UP (Uang Persediaan)',
+            'jenis_pembayaran' => 'Sudah Membayar',
             'keterangan' => 'Belanja ATK dan kertas untuk operasional kantor triwulan III',
             'bukti_dokumen' => null,
         ]);

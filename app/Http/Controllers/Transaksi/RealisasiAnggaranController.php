@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Transaksi;
 
 use App\Http\Controllers\Controller;
+use App\Models\KategoriPermasalahan;
 use App\Models\Kontrak;
 use App\Models\PaguAnggaran;
 use App\Models\RealisasiAnggaran;
@@ -14,7 +15,7 @@ class RealisasiAnggaranController extends Controller
 {
     public function index()
     {
-        $data = RealisasiAnggaran::with(['paguAnggaran.rekeningBelanja', 'kontrak', 'rekanan'])
+        $data = RealisasiAnggaran::with(['paguAnggaran.rekeningBelanja', 'kontrak', 'rekanan', 'kategoriPermasalahan'])
             ->latest('tanggal_realisasi')
             ->get();
 
@@ -37,8 +38,9 @@ class RealisasiAnggaranController extends Controller
             });
 
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
+        $permasalahans = KategoriPermasalahan::orderBy('id')->get();
 
-        return view('transaksi.realisasi.create', compact('pagus', 'kontraks', 'rekanans'));
+        return view('transaksi.realisasi.create', compact('pagus', 'kontraks', 'rekanans', 'permasalahans'));
     }
 
     public function store(Request $request)
@@ -52,6 +54,9 @@ class RealisasiAnggaranController extends Controller
             'jumlah_realisasi' => 'required|numeric|min:0',
             'realisasi_fisik_persen' => 'nullable|numeric|min:0|max:100',
             'realisasi_fisik_uraian' => 'nullable|string|max:255',
+            'kategori_permasalahan_id' => 'nullable|exists:kategori_permasalahans,id',
+            'permasalahan' => 'nullable|string|max:100',
+            'uraian_permasalahan' => 'nullable|string',
             'jenis_pembayaran' => 'nullable|string|max:100',
             'keterangan' => 'nullable|string',
             'bukti_dokumen' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
@@ -82,6 +87,14 @@ class RealisasiAnggaranController extends Controller
             }
         }
 
+        // Auto assign nama permasalahan from kategori_permasalahan_id if empty
+        if (!empty($validated['kategori_permasalahan_id']) && empty($validated['permasalahan'])) {
+            $kat = KategoriPermasalahan::find($validated['kategori_permasalahan_id']);
+            if ($kat) {
+                $validated['permasalahan'] = $kat->nama_permasalahan;
+            }
+        }
+
         $realisasi = RealisasiAnggaran::create($validated);
 
         if (!empty($validated['kontrak_id'])) {
@@ -95,7 +108,7 @@ class RealisasiAnggaranController extends Controller
 
     public function show(RealisasiAnggaran $realisasi)
     {
-        $realisasi->load(['paguAnggaran.rekeningBelanja', 'kontrak.rekanan', 'rekanan']);
+        $realisasi->load(['paguAnggaran.rekeningBelanja', 'kontrak.rekanan', 'rekanan', 'kategoriPermasalahan']);
         return view('transaksi.realisasi.show', compact('realisasi'));
     }
 
@@ -120,8 +133,9 @@ class RealisasiAnggaranController extends Controller
             });
 
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
+        $permasalahans = KategoriPermasalahan::orderBy('id')->get();
 
-        return view('transaksi.realisasi.edit', compact('realisasi', 'pagus', 'kontraks', 'rekanans'));
+        return view('transaksi.realisasi.edit', compact('realisasi', 'pagus', 'kontraks', 'rekanans', 'permasalahans'));
     }
 
     public function update(Request $request, RealisasiAnggaran $realisasi)
@@ -135,6 +149,9 @@ class RealisasiAnggaranController extends Controller
             'jumlah_realisasi' => 'required|numeric|min:0',
             'realisasi_fisik_persen' => 'nullable|numeric|min:0|max:100',
             'realisasi_fisik_uraian' => 'nullable|string|max:255',
+            'kategori_permasalahan_id' => 'nullable|exists:kategori_permasalahans,id',
+            'permasalahan' => 'nullable|string|max:100',
+            'uraian_permasalahan' => 'nullable|string',
             'jenis_pembayaran' => 'nullable|string|max:100',
             'keterangan' => 'nullable|string',
             'bukti_dokumen' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
@@ -164,6 +181,14 @@ class RealisasiAnggaranController extends Controller
             $kontrak = Kontrak::find($validated['kontrak_id']);
             if ($kontrak) {
                 $validated['rekanan_id'] = $kontrak->rekanan_id;
+            }
+        }
+
+        // Auto assign nama permasalahan from kategori_permasalahan_id if empty
+        if (!empty($validated['kategori_permasalahan_id']) && empty($validated['permasalahan'])) {
+            $kat = KategoriPermasalahan::find($validated['kategori_permasalahan_id']);
+            if ($kat) {
+                $validated['permasalahan'] = $kat->nama_permasalahan;
             }
         }
 

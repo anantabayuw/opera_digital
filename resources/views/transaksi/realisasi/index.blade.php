@@ -27,7 +27,7 @@
                             <th width="18%">Pos PAGU / Rekening</th>
                             <th width="16%">Kontrak & Rekanan</th>
                             <th width="18%">Pekerjaan / Keterangan</th>
-                            <th width="8%">Jenis Bayar</th>
+                            <th width="12%">Status Bayar</th>
                             <th width="13%" class="text-end">Nominal & Fisik</th>
                             <th width="8%" class="text-center">Aksi</th>
                         </tr>
@@ -73,9 +73,22 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <span class="badge bg-light text-dark border">
-                                        {{ $item->jenis_pembayaran ?? 'LS' }}
-                                    </span>
+                                    @if($item->jenis_pembayaran == 'Belum Membayar')
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-semibold">
+                                            <i class="fa-solid fa-clock me-1"></i> Belum Membayar
+                                        </span>
+                                    @else
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle fw-semibold">
+                                            <i class="fa-solid fa-circle-check me-1"></i> {{ $item->jenis_pembayaran ?: 'Sudah Membayar' }}
+                                        </span>
+                                    @endif
+                                    @if($item->permasalahan)
+                                        <div class="mt-1">
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border" title="{{ $item->uraian_permasalahan ? 'Kendala: ' . $item->uraian_permasalahan : '' }}">
+                                                <i class="fa-solid fa-triangle-exclamation me-1 text-danger"></i> {{ $item->permasalahan }}
+                                            </span>
+                                        </div>
+                                    @endif
                                 </td>
                                 <td class="text-end">
                                     <div class="fw-bold text-success">

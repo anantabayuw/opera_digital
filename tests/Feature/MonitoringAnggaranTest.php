@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Bank;
+use App\Models\KategoriPermasalahan;
 use App\Models\KategoriRekening;
 use App\Models\Kontrak;
 use App\Models\PaguAnggaran;
@@ -686,6 +687,150 @@ class MonitoringAnggaranTest extends TestCase
         if ($newRekId) {
             Rekanan::where('id', $newRekId)->delete();
         }
+    }
+
+    public function test_realisasi_anggaran_autocomplete_permasalahan(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+
+        // 1. Verify Create form displays all 6 Permasalahan options
+        $resCreate = $this->actingAs($user)->get('/transaksi/realisasi/create');
+        $resCreate->assertStatus(200);
+        $resCreate->assertSee('Permasalahan / Kendala');
+        $resCreate->assertSee('Fisik');
+        $resCreate->assertSee('Dokumen');
+        $resCreate->assertSee('Lambat');
+        $resCreate->assertSee('Anggaran');
+        $resCreate->assertSee('Kontrak');
+        $resCreate->assertSee('Penyedia');
+        $resCreate->assertSee('Uraian / Rincian Kendala');
+
+        // 2. Store Realisasi with Permasalahan
+        $katFisik = KategoriPermasalahan::where('nama_permasalahan', 'Fisik')->first();
+        $this->assertNotNull($katFisik);
+
+        $noReal = 'SP2D-KENDALA-' . rand(1000, 9999);
+        $resStore = $this->actingAs($user)->post('/transaksi/realisasi', [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 5000000.00,
+            'realisasi_fisik_persen' => 25.0,
+            'kategori_permasalahan_id' => $katFisik->id,
+            'uraian_permasalahan' => 'Material semen terlambat datang ke lokasi proyek',
+            'jenis_pembayaran' => 'LS (Langsung)',
+            'keterangan' => 'Pengujian permasalahan realisasi',
+        ]);
+
+        $resStore->assertRedirect('/transaksi/realisasi');
+        $real = RealisasiAnggaran::where('nomor_realisasi', $noReal)->first();
+        $this->assertNotNull($real);
+        $this->assertEquals($katFisik->id, $real->kategori_permasalahan_id);
+        $this->assertEquals('Fisik', $real->permasalahan);
+        $this->assertEquals('Material semen terlambat datang ke lokasi proyek', $real->uraian_permasalahan);
+
+        // 3. Verify Show page displays permasalahan
+        $resShow = $this->actingAs($user)->get('/transaksi/realisasi/' . $real->id);
+        $resShow->assertStatus(200);
+        $resShow->assertSee('Fisik');
+        $resShow->assertSee('Material semen terlambat datang ke lokasi proyek');
+
+        // 4. Verify Edit page displays selected permasalahan and other options
+        $resEdit = $this->actingAs($user)->get('/transaksi/realisasi/' . $real->id . '/edit');
+        $resEdit->assertStatus(200);
+        $resEdit->assertSee('Fisik');
+        $resEdit->assertSee('Penyedia');
+        $resEdit->assertSee('Material semen terlambat datang ke lokasi proyek');
+
+        // 5. Update Realisasi with different Permasalahan ('Dokumen')
+        $katDokumen = KategoriPermasalahan::where('nama_permasalahan', 'Dokumen')->first();
+        $this->assertNotNull($katDokumen);
+
+        $resUpdate = $this->actingAs($user)->put('/transaksi/realisasi/' . $real->id, [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 5000000.00,
+            'kategori_permasalahan_id' => $katDokumen->id,
+            'uraian_permasalahan' => 'Kelengkapan BAST belum ditandatangani PPK',
+        ]);
+
+        $resUpdate->assertRedirect('/transaksi/realisasi');
+        $real->refresh();
+        $this->assertEquals($katDokumen->id, $real->kategori_permasalahan_id);
+        $this->assertEquals('Dokumen', $real->permasalahan);
+        $this->assertEquals('Kelengkapan BAST belum ditandatangani PPK', $real->uraian_permasalahan);
+
+        // 6. Verify Index page displays badge for permasalahan
+        $resIndex = $this->actingAs($user)->get('/transaksi/realisasi');
+        $resIndex->assertStatus(200);
+        $resIndex->assertSee('Dokumen');
+
+        // Cleanup
+        $real->delete();
+    }
+
+    public function test_realisasi_anggaran_status_pembayaran(): void
+    {
+        $user = User::where('email', 'admin@opera.digital')->first();
+        $pagu = PaguAnggaran::first();
+
+        // 1. Verify Create form displays Status Pembayaran dropdown with options
+        $resCreate = $this->actingAs($user)->get('/transaksi/realisasi/create');
+        $resCreate->assertStatus(200);
+        $resCreate->assertSee('Status Pembayaran');
+        $resCreate->assertSee('Sudah Membayar');
+        $resCreate->assertSee('Belum Membayar');
+
+        // 2. Store Realisasi with 'Belum Membayar'
+        $noReal = 'SP2D-STATUS-' . rand(1000, 9999);
+        $resStore = $this->actingAs($user)->post('/transaksi/realisasi', [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 10000000.00,
+            'jenis_pembayaran' => 'Belum Membayar',
+            'keterangan' => 'Belanja sedang dalam proses SP2D',
+        ]);
+
+        $resStore->assertRedirect('/transaksi/realisasi');
+        $real = RealisasiAnggaran::where('nomor_realisasi', $noReal)->first();
+        $this->assertNotNull($real);
+        $this->assertEquals('Belum Membayar', $real->jenis_pembayaran);
+
+        // 3. Verify Show page displays 'Belum Membayar'
+        $resShow = $this->actingAs($user)->get('/transaksi/realisasi/' . $real->id);
+        $resShow->assertStatus(200);
+        $resShow->assertSee('Status Pembayaran');
+        $resShow->assertSee('Belum Membayar');
+
+        // 4. Verify Index page displays 'Belum Membayar' badge
+        $resIndex = $this->actingAs($user)->get('/transaksi/realisasi');
+        $resIndex->assertStatus(200);
+        $resIndex->assertSee('Belum Membayar');
+
+        // 5. Update to 'Sudah Membayar'
+        $resUpdate = $this->actingAs($user)->put('/transaksi/realisasi/' . $real->id, [
+            'nomor_realisasi' => $noReal,
+            'tanggal_realisasi' => now()->toDateString(),
+            'pagu_anggaran_id' => $pagu->id,
+            'jumlah_realisasi' => 10000000.00,
+            'jenis_pembayaran' => 'Sudah Membayar',
+        ]);
+
+        $resUpdate->assertRedirect('/transaksi/realisasi');
+        $real->refresh();
+        $this->assertEquals('Sudah Membayar', $real->jenis_pembayaran);
+
+        // 6. Verify Edit page
+        $resEdit = $this->actingAs($user)->get('/transaksi/realisasi/' . $real->id . '/edit');
+        $resEdit->assertStatus(200);
+        $resEdit->assertSee('Status Pembayaran');
+        $resEdit->assertSee('Sudah Membayar');
+
+        // Cleanup
+        $real->delete();
     }
 }
 

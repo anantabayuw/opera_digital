@@ -91,16 +91,12 @@
                     </div>
 
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="jenis_pembayaran">Jenis Pembayaran / Mekanisme</label>
+                        <label class="form-label" for="jenis_pembayaran">Status Pembayaran <span class="text-danger">*</span></label>
                         <select class="form-select" id="jenis_pembayaran" name="jenis_pembayaran">
-                            <option value="LS (Langsung)" {{ old('jenis_pembayaran') == 'LS (Langsung)' ? 'selected' : '' }}>LS (Langsung)</option>
-                            <option value="UP (Uang Persediaan)" {{ old('jenis_pembayaran') == 'UP (Uang Persediaan)' ? 'selected' : '' }}>UP (Uang Persediaan)</option>
-                            <option value="GU (Ganti Uang)" {{ old('jenis_pembayaran') == 'GU (Ganti Uang)' ? 'selected' : '' }}>GU (Ganti Uang)</option>
-                            <option value="TU (Tambah Uang)" {{ old('jenis_pembayaran') == 'TU (Tambah Uang)' ? 'selected' : '' }}>TU (Tambah Uang)</option>
-                            <option value="Termin 1" {{ old('jenis_pembayaran') == 'Termin 1' ? 'selected' : '' }}>Termin 1</option>
-                            <option value="Termin 2" {{ old('jenis_pembayaran') == 'Termin 2' ? 'selected' : '' }}>Termin 2</option>
-                            <option value="Pelunasan 100%" {{ old('jenis_pembayaran') == 'Pelunasan 100%' ? 'selected' : '' }}>Pelunasan 100%</option>
+                            <option value="Sudah Membayar" {{ old('jenis_pembayaran', 'Sudah Membayar') == 'Sudah Membayar' ? 'selected' : '' }}>Sudah Membayar</option>
+                            <option value="Belum Membayar" {{ old('jenis_pembayaran') == 'Belum Membayar' ? 'selected' : '' }}>Belum Membayar</option>
                         </select>
+                        <small class="text-muted">Pilih status apakah dana sudah dicairkan/dibayarkan atau belum.</small>
                     </div>
 
                     <!-- Jumlah Realisasi Nominal & Realisasi Fisik -->
@@ -132,6 +128,30 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="bukti_dokumen">Upload Bukti Dokumen / SP2D / BAST (PDF/JPG/PNG, Max 5MB)</label>
                         <input type="file" class="form-control" id="bukti_dokumen" name="bukti_dokumen" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+
+                    <!-- Kategori Permasalahan (Autocomplete Dropdown dari Database) -->
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="kategori_permasalahan_id">
+                            <i class="fa-solid fa-triangle-exclamation text-warning me-1"></i> Permasalahan / Kendala (Opsional)
+                        </label>
+                        <select class="form-select select2" id="kategori_permasalahan_id" name="kategori_permasalahan_id" data-placeholder="-- Pilih / Cari Permasalahan --">
+                            <option value="">-- Tidak Ada Permasalahan (Lancar) --</option>
+                            @foreach($permasalahans as $masalah)
+                                <option value="{{ $masalah->id }}" {{ old('kategori_permasalahan_id') == $masalah->id ? 'selected' : '' }}>
+                                    {{ $masalah->nama_permasalahan }} 
+                                    <!-- {{ $masalah->deskripsi ? ' (' . $masalah->deskripsi . ')' : '' }} -->
+                                </option>
+                            @endforeach
+                        </select>
+                        <small class="text-muted">Pilihan database: Fisik, Dokumen, Lambat, Anggaran, Kontrak, Penyedia.</small>
+                    </div>
+
+                    <!-- Uraian Permasalahan / Kendala -->
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="uraian_permasalahan">Uraian / Rincian Kendala & Solusi</label>
+                        <input type="text" class="form-control" id="uraian_permasalahan" name="uraian_permasalahan" value="{{ old('uraian_permasalahan') }}" placeholder="Contoh: Keterlambatan pasokan material / Menunggu verifikasi berkas LPJ...">
+                        <small class="text-muted">Rincian detail kendala lapangan dan langkah tindak lanjut.</small>
                     </div>
 
                     <!-- Keterangan -->

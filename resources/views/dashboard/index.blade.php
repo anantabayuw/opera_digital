@@ -126,7 +126,11 @@
                                             <div class="small fw-semibold text-truncate" style="max-width: 200px;">
                                                 {{ $item->paguAnggaran->rekeningBelanja->nama_rekening ?? '-' }}
                                             </div>
-                                            <span class="badge bg-light text-secondary border">{{ $item->jenis_pembayaran ?? 'LS' }}</span>
+                                            @if($item->jenis_pembayaran == 'Belum Membayar')
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Belum Membayar</span>
+                                            @else
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $item->jenis_pembayaran ?: 'Sudah Membayar' }}</span>
+                                            @endif
                                         </td>
                                         <td class="text-end fw-bold text-success">
                                             Rp {{ number_format($item->jumlah_realisasi, 0, ',', '.') }}

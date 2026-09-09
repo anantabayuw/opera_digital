@@ -21,6 +21,9 @@ class RealisasiAnggaran extends Model
         'jumlah_realisasi',
         'realisasi_fisik_persen',
         'realisasi_fisik_uraian',
+        'kategori_permasalahan_id',
+        'permasalahan',
+        'uraian_permasalahan',
         'jenis_pembayaran',
         'keterangan',
         'bukti_dokumen',
@@ -48,6 +51,11 @@ class RealisasiAnggaran extends Model
     public function rekanan(): BelongsTo
     {
         return $this->belongsTo(Rekanan::class, 'rekanan_id');
+    }
+
+    public function kategoriPermasalahan(): BelongsTo
+    {
+        return $this->belongsTo(KategoriPermasalahan::class, 'kategori_permasalahan_id');
     }
 
     public function pergeseranPagu()
