@@ -170,8 +170,13 @@
 
                     <!-- File Bukti -->
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="bukti_dokumen">Upload Dokumen SK / Nota Dinas (PDF/JPG/PNG, Max 5MB)</label>
-                        <input type="file" class="form-control" id="bukti_dokumen" name="bukti_dokumen" accept=".pdf,.jpg,.jpeg,.png">
+                        <label class="form-label" for="bukti_dokumen">Upload Dokumen SK / Nota Dinas / Memo Intern dsb (PDF/JPG/PNG, Max 5MB) <span class="text-danger">*</span></label>
+                        <input type="file" class="form-control @error('bukti_dokumen') is-invalid @enderror" id="bukti_dokumen" name="bukti_dokumen" accept=".pdf,.jpg,.jpeg,.png" required>
+                        @error('bukti_dokumen')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @else
+                            <small class="text-muted">Wajib lampirkan dokumen pendukung resmi pergeseran.</small>
+                        @enderror
                     </div>
 
                     <!-- Keterangan -->
@@ -260,6 +265,26 @@
         if ($('#pagu_anggaran_asal_id').val() || $('#pagu_anggaran_tujuan_id').val()) {
             updateSimulasi();
         }
+
+        // Validasi Dokumen Wajib saat Submit Form
+        $('#formPergeseran').on('submit', function(e) {
+            let fileInput = $('#bukti_dokumen')[0];
+            if (!fileInput.files || fileInput.files.length === 0) {
+                e.preventDefault();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Dokumen Belum Diunggah!',
+                    text: 'Dokumen SK / Nota Dinas / Memo Intern wajib dilampirkan untuk transaksi Pergeseran PAGU.',
+                    confirmButtonColor: '#3b82f6',
+                    confirmButtonText: 'Baik, Saya Upload Sekarang',
+                    customClass: {
+                        popup: 'rounded-4'
+                    }
+                });
+                $('#bukti_dokumen').addClass('is-invalid').focus();
+                return false;
+            }
+        });
     });
 </script>
 @endpush

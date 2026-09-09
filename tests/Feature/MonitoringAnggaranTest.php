@@ -13,6 +13,8 @@ use App\Models\RekeningBelanja;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MonitoringAnggaranTest extends TestCase
@@ -439,9 +441,24 @@ class MonitoringAnggaranTest extends TestCase
         $resCreate->assertStatus(200);
         $resCreate->assertSee('Input Pergeseran PAGU Anggaran');
 
-        // 3. Store Pergeseran (Geser 5.000.000 dari Asal ke Tujuan)
+        // 3. Test Validasi: Store Gagal jika bukti_dokumen kosong
         $nomorPgs = 'PGS-TEST-' . rand(1000, 9999);
         $nominalGeser = 5000000.00;
+
+        $resStoreFail = $this->actingAs($user)->post('/transaksi/pergeseran-pagu', [
+            'nomor_pergeseran' => $nomorPgs,
+            'tanggal_pergeseran' => now()->toDateString(),
+            'pagu_anggaran_asal_id' => $paguAsal->id,
+            'pagu_anggaran_tujuan_id' => $paguTujuan->id,
+            'nominal_pergeseran' => $nominalGeser,
+            'dasar_pergeseran' => 'Nota Dinas Pengujian',
+            'keterangan' => 'Pengujian otomatis pergeseran pagu',
+        ]);
+        $resStoreFail->assertSessionHasErrors(['bukti_dokumen']);
+
+        // 4. Store Berhasil jika bukti_dokumen diunggah
+        Storage::fake('public');
+        $fakeDoc = UploadedFile::fake()->create('sk_pergeseran.pdf', 500, 'application/pdf');
 
         $resStore = $this->actingAs($user)->post('/transaksi/pergeseran-pagu', [
             'nomor_pergeseran' => $nomorPgs,
@@ -451,6 +468,7 @@ class MonitoringAnggaranTest extends TestCase
             'nominal_pergeseran' => $nominalGeser,
             'dasar_pergeseran' => 'Nota Dinas Pengujian',
             'keterangan' => 'Pengujian otomatis pergeseran pagu',
+            'bukti_dokumen' => $fakeDoc,
         ]);
 
         $resStore->assertRedirect('/transaksi/pergeseran-pagu');

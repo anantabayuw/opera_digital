@@ -26,7 +26,7 @@
         <div class="nav-item-custom">
             <a href="{{ route('master.profil.index') }}" class="nav-link-custom {{ request()->routeIs('master.profil.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-landmark"></i>
-                <span>Profil Instansi & Kop</span>
+                <span>Profil Instansi</span>
             </a>
         </div>
         <div class="nav-item-custom">
@@ -61,7 +61,15 @@
         </div>
 
         <!-- Transaksi Section -->
+         
         <div class="sidebar-heading mt-3">Transaksi</div>
+<div class="nav-item-custom">
+            <a href="{{ route('transaksi.pergeseran-pagu.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.pergeseran-pagu.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <span>Pergeseran PAGU</span>
+            </a>
+        </div>
+
         <div class="nav-item-custom">
             <a href="{{ route('transaksi.kontrak.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.kontrak.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-file-contract"></i>
@@ -74,12 +82,7 @@
                 <span>Realisasi Anggaran</span>
             </a>
         </div>
-        <div class="nav-item-custom">
-            <a href="{{ route('transaksi.pergeseran-pagu.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.pergeseran-pagu.*') ? 'active' : '' }}">
-                <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                <span>Pergeseran PAGU</span>
-            </a>
-        </div>
+        
 
         <!-- Laporan Section -->
         <div class="sidebar-heading mt-3">Laporan</div>

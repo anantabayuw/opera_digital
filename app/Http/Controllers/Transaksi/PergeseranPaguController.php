@@ -46,7 +46,7 @@ class PergeseranPaguController extends Controller
             'nominal_pergeseran' => 'required|numeric|min:1',
             'dasar_pergeseran' => 'nullable|string|max:255',
             'keterangan' => 'nullable|string',
-            'bukti_dokumen' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'bukti_dokumen' => 'required|file|mimes:pdf,jpg,jpeg,png|max:5120',
         ], [
             'nomor_pergeseran.required' => 'Nomor pergeseran / SK wajib diisi.',
             'nomor_pergeseran.unique' => 'Nomor pergeseran sudah pernah digunakan.',
@@ -57,6 +57,9 @@ class PergeseranPaguController extends Controller
             'pagu_anggaran_tujuan_id.different' => 'PAGU Tujuan dan PAGU Sumber tidak boleh sama.',
             'nominal_pergeseran.required' => 'Nominal pergeseran wajib diisi.',
             'nominal_pergeseran.min' => 'Nominal pergeseran minimal Rp 1.',
+            'bukti_dokumen.required' => 'Dokumen bukti pendukung (SK / Nota Dinas / Memo Intern) wajib diunggah.',
+            'bukti_dokumen.file' => 'File bukti dokumen tidak valid.',
+            'bukti_dokumen.mimes' => 'Format file dokumen harus berupa PDF, JPG, JPEG, atau PNG.',
             'bukti_dokumen.max' => 'Ukuran file dokumen maksimal 5MB.',
         ]);
 
