@@ -229,11 +229,11 @@
                 </button>
 
                 <!-- Demo Credentials Info Box -->
-                <div class="credentials-box mt-3 text-center">
+                <!-- <div class="credentials-box mt-3 text-center">
                     <div class="fw-bold mb-1"><i class="fa-solid fa-key text-primary me-1"></i> Akun Demo Default:</div>
                     <div>Email: <code class="text-primary fw-bold">admin@opera.digital</code></div>
                     <div>Password: <code class="text-primary fw-bold">password</code></div>
-                </div>
+                </div> -->
             </form>
         </div>
     </div>
