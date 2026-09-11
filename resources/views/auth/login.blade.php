@@ -225,7 +225,7 @@
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn btn-login w-100 mb-3">
-                    <i class="fa-solid fa-right-to-bracket me-2"></i> Masuk ke Dashboard
+                    <i class="fa-solid fa-right-to-bracket me-2"></i> Klik Untuk Login
                 </button>
 
                 <!-- Demo Credentials Info Box -->
