@@ -566,24 +566,32 @@
                 });
             }
 
-            // Initialize default DataTables with Indonesian translation
-            $('.datatable').DataTable({
-                responsive: true,
-                language: {
-                    search: "Cari:",
-                    lengthMenu: "Tampilkan _MENU_ data per halaman",
-                    zeroRecords: "Tidak ada data ditemukan",
-                    info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ total data",
-                    infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
-                    infoFiltered: "(disaring dari _MAX_ total data)",
-                    paginate: {
-                        first: "Pertama",
-                        last: "Terakhir",
-                        next: "<i class='fa-solid fa-chevron-right'></i>",
-                        previous: "<i class='fa-solid fa-chevron-left'></i>"
+            // Suppress DataTables alert popups globally and handle empty states gracefully
+            if ($.fn.dataTable) {
+                $.fn.dataTable.ext.errMode = 'none';
+                $('.datatable').each(function() {
+                    if (!$.fn.DataTable.isDataTable(this)) {
+                        $(this).DataTable({
+                            responsive: true,
+                            language: {
+                                search: "Cari:",
+                                lengthMenu: "Tampilkan _MENU_ data per halaman",
+                                zeroRecords: "Tidak ada data ditemukan",
+                                emptyTable: "Tidak ada data ditemukan",
+                                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ total data",
+                                infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+                                infoFiltered: "(disaring dari _MAX_ total data)",
+                                paginate: {
+                                    first: "Pertama",
+                                    last: "Terakhir",
+                                    next: "<i class='fa-solid fa-chevron-right'></i>",
+                                    previous: "<i class='fa-solid fa-chevron-left'></i>"
+                                }
+                            }
+                        });
                     }
-                }
-            });
+                });
+            }
 
             // Global SweetAlert Confirm Delete
             $(document).on('click', '.btn-delete-confirm', function(e) {

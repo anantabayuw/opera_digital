@@ -51,6 +51,20 @@ Route::middleware('auth')->group(function () {
         Route::resource('pergeseran-pagu', PergeseranPaguController::class);
     });
 
-    // Laporan (Placeholder)
-    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+    // Laporan
+    Route::prefix('laporan')->name('laporan.')->group(function () {
+        Route::get('/', [LaporanController::class, 'index'])->name('index');
+        
+        // 1. Laporan Pergeseran PAGU
+        Route::get('/pergeseran-pagu', [LaporanController::class, 'pergeseranPagu'])->name('pergeseran-pagu');
+        Route::get('/pergeseran-pagu/cetak', [LaporanController::class, 'cetakPergeseranPagu'])->name('pergeseran-pagu.cetak');
+        
+        // 2. Laporan Realisasi Anggaran dan Sisanya
+        Route::get('/realisasi-anggaran', [LaporanController::class, 'realisasiAnggaran'])->name('realisasi-anggaran');
+        Route::get('/realisasi-anggaran/cetak', [LaporanController::class, 'cetakRealisasiAnggaran'])->name('realisasi-anggaran.cetak');
+        
+        // 3. Laporan Kontrak Selesai dan Belum
+        Route::get('/kontrak', [LaporanController::class, 'kontrak'])->name('kontrak');
+        Route::get('/kontrak/cetak', [LaporanController::class, 'cetakKontrak'])->name('kontrak.cetak');
+    });
 });

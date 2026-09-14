@@ -30,7 +30,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($data as $index => $item)
+                        @foreach($data as $index => $item)
                             <tr>
                                 <td>{{ $index + 1 }}</td>
                                 <td>
@@ -64,7 +64,7 @@
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
                                         <form action="{{ route('master.kategori-rekening.destroy', $item->id) }}" method="POST" class="d-inline">
-                                            @csrf
+                                             @csrf
                                             @method('DELETE')
                                             <button type="button" class="btn btn-outline-danger rounded-2 btn-delete-confirm" data-title="Kategori {{ $item->nama_kategori }}" title="Hapus">
                                                 <i class="fa-solid fa-trash"></i>
@@ -73,13 +73,7 @@
                                     </div>
                                 </td>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">
-                                    Belum ada data kategori rekening. Silakan klik tombol Tambah Kategori.
-                                </td>
-                            </tr>
-                        @endforelse
+                        @endforeach
                     </tbody>
                 </table>
             </div>

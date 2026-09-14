@@ -85,11 +85,29 @@
         
 
         <!-- Laporan Section -->
-        <div class="sidebar-heading mt-3">Laporan</div>
+        <div class="sidebar-heading mt-3">Laporan & Rekapitulasi</div>
         <div class="nav-item-custom">
-            <a href="{{ route('laporan.index') }}" class="nav-link-custom {{ request()->routeIs('laporan.*') ? 'active' : '' }}">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
-                <span>Laporan Anggaran</span>
+            <a href="{{ route('laporan.index') }}" class="nav-link-custom {{ request()->routeIs('laporan.index') ? 'active' : '' }}">
+                <i class="fa-solid fa-folder-tree"></i>
+                <span>Pusat Laporan</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('laporan.pergeseran-pagu') }}" class="nav-link-custom {{ request()->routeIs('laporan.pergeseran-pagu*') ? 'active' : '' }}">
+                <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                <span>Pergeseran PAGU</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('laporan.realisasi-anggaran') }}" class="nav-link-custom {{ request()->routeIs('laporan.realisasi-anggaran*') ? 'active' : '' }}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Realisasi & Sisa</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('laporan.kontrak') }}" class="nav-link-custom {{ request()->routeIs('laporan.kontrak*') ? 'active' : '' }}">
+                <i class="fa-solid fa-file-signature"></i>
+                <span>Status Kontrak</span>
             </a>
         </div>
     </div>
