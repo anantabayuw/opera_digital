@@ -23,6 +23,7 @@
 
         <!-- Master Section -->
         <div class="sidebar-heading mt-3">Master Data</div>
+        @if(Auth::user() && Auth::user()->isAdmin())
         <div class="nav-item-custom">
             <a href="{{ route('master.profil.index') }}" class="nav-link-custom {{ request()->routeIs('master.profil.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-landmark"></i>
@@ -47,6 +48,7 @@
                 <span>PAGU Anggaran</span>
             </a>
         </div>
+        @endif
         <div class="nav-item-custom">
             <a href="{{ route('master.bank.index') }}" class="nav-link-custom {{ request()->routeIs('master.bank.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-building-columns"></i>
@@ -59,16 +61,25 @@
                 <span>Pihak Rekanan</span>
             </a>
         </div>
+        @if(Auth::user() && Auth::user()->isAdmin())
+        <div class="nav-item-custom">
+            <a href="{{ route('master.user.index') }}" class="nav-link-custom {{ request()->routeIs('master.user.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-users-gear"></i>
+                <span>Manajemen User</span>
+            </a>
+        </div>
+        @endif
 
         <!-- Transaksi Section -->
-         
         <div class="sidebar-heading mt-3">Transaksi</div>
-<div class="nav-item-custom">
+        @if(Auth::user() && Auth::user()->isAdmin())
+        <div class="nav-item-custom">
             <a href="{{ route('transaksi.pergeseran-pagu.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.pergeseran-pagu.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-arrow-right-arrow-left"></i>
                 <span>Pergeseran PAGU</span>
             </a>
         </div>
+        @endif
 
         <div class="nav-item-custom">
             <a href="{{ route('transaksi.kontrak.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.kontrak.*') ? 'active' : '' }}">

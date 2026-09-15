@@ -24,7 +24,7 @@
                 </div>
                 <div class="text-start d-none d-sm-block">
                     <div class="fw-bold text-dark small leading-tight">{{ Auth::user()->name ?? 'Administrator' }}</div>
-                    <div class="text-muted" style="font-size: 11px;">{{ Auth::user()->role ?? 'Admin' }}</div>
+                    <div class="text-muted" style="font-size: 11px;">{{ Auth::user()->role_label ?? ucfirst(Auth::user()->role ?? 'Admin') }}</div>
                 </div>
                 <i class="fa-solid fa-chevron-down text-muted small ms-1"></i>
             </button>

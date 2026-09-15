@@ -21,13 +21,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed Default Admin User
+        // 1. Seed Default Admin & Operator Users
         User::updateOrCreate(
             ['email' => 'admin@opera.digital'],
             [
                 'name' => 'Administrator Opera Digital',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'operator@opera.digital'],
+            [
+                'name' => 'Operator Opera Digital',
+                'password' => Hash::make('password'),
+                'role' => 'operator',
             ]
         );
 
@@ -49,69 +58,58 @@ class DatabaseSeeder extends Seeder
         }
 
         // 2. Seed Master Bank
-        $bankMandiri = Bank::create([
+        $bankMandiri = Bank::firstOrCreate(['nama_bank' => 'Bank Mandiri'], [
             'kode_bank' => '008',
-            'nama_bank' => 'Bank Mandiri',
             'keterangan' => 'PT Bank Mandiri (Persero) Tbk',
         ]);
 
-        $bankBca = Bank::create([
+        $bankBca = Bank::firstOrCreate(['nama_bank' => 'Bank BCA'], [
             'kode_bank' => '014',
-            'nama_bank' => 'Bank BCA',
             'keterangan' => 'PT Bank Central Asia Tbk',
         ]);
 
-        $bankBri = Bank::create([
+        $bankBri = Bank::firstOrCreate(['nama_bank' => 'Bank BRI'], [
             'kode_bank' => '002',
-            'nama_bank' => 'Bank BRI',
             'keterangan' => 'PT Bank Rakyat Indonesia (Persero) Tbk',
         ]);
 
-        $bankBni = Bank::create([
+        $bankBni = Bank::firstOrCreate(['nama_bank' => 'Bank BNI'], [
             'kode_bank' => '009',
-            'nama_bank' => 'Bank BNI',
             'keterangan' => 'PT Bank Negara Indonesia (Persero) Tbk',
         ]);
 
-        $bankBsi = Bank::create([
+        $bankBsi = Bank::firstOrCreate(['nama_bank' => 'Bank Syariah Indonesia (BSI)'], [
             'kode_bank' => '451',
-            'nama_bank' => 'Bank Syariah Indonesia (BSI)',
             'keterangan' => 'PT Bank Syariah Indonesia Tbk',
         ]);
 
-        $bankBtn = Bank::create([
+        $bankBtn = Bank::firstOrCreate(['nama_bank' => 'Bank BTN'], [
             'kode_bank' => '200',
-            'nama_bank' => 'Bank BTN',
             'keterangan' => 'PT Bank Tabungan Negara (Persero) Tbk',
         ]);
 
-        $bankCimb = Bank::create([
+        $bankCimb = Bank::firstOrCreate(['nama_bank' => 'Bank CIMB Niaga'], [
             'kode_bank' => '022',
-            'nama_bank' => 'Bank CIMB Niaga',
             'keterangan' => 'PT Bank CIMB Niaga Tbk',
         ]);
 
-        $bankPermata = Bank::create([
+        $bankPermata = Bank::firstOrCreate(['nama_bank' => 'Bank Permata'], [
             'kode_bank' => '013',
-            'nama_bank' => 'Bank Permata',
             'keterangan' => 'PT Bank Permata Tbk',
         ]);
 
-        $bankDki = Bank::create([
+        $bankDki = Bank::firstOrCreate(['nama_bank' => 'Bank DKI'], [
             'kode_bank' => '111',
-            'nama_bank' => 'Bank DKI',
             'keterangan' => 'PT Bank DKI - Bank Pembangunan Daerah',
         ]);
 
-        $bankJatim = Bank::create([
+        $bankJatim = Bank::firstOrCreate(['nama_bank' => 'Bank Jatim'], [
             'kode_bank' => '114',
-            'nama_bank' => 'Bank Jatim',
             'keterangan' => 'PT Bank Pembangunan Daerah Jawa Timur Tbk',
         ]);
 
-        $bankBjb = Bank::create([
+        $bankBjb = Bank::firstOrCreate(['nama_bank' => 'Bank BJB'], [
             'kode_bank' => '110',
-            'nama_bank' => 'Bank BJB',
             'keterangan' => 'PT Bank Pembangunan Daerah Jawa Barat dan Banten Tbk',
         ]);
 

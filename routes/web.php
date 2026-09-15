@@ -9,6 +9,7 @@ use App\Http\Controllers\Master\PaguAnggaranController;
 use App\Http\Controllers\Master\ProfilPerusahaanController;
 use App\Http\Controllers\Master\RekananController;
 use App\Http\Controllers\Master\RekeningBelanjaController;
+use App\Http\Controllers\Master\UserController;
 use App\Http\Controllers\Transaksi\KontrakController;
 use App\Http\Controllers\Transaksi\PergeseranPaguController;
 use App\Http\Controllers\Transaksi\RealisasiAnggaranController;
@@ -30,28 +31,39 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Master Data (CRUD via Bootstrap Modal & Settings)
+    // Master Data
     Route::prefix('master')->name('master.')->group(function () {
-        Route::get('profil', [ProfilPerusahaanController::class, 'index'])->name('profil.index');
-        Route::put('profil', [ProfilPerusahaanController::class, 'update'])->name('profil.update');
-        Route::resource('kategori-rekening', KategoriRekeningController::class)->except(['create', 'edit', 'show']);
-        Route::resource('rekening-belanja', RekeningBelanjaController::class)->except(['create', 'edit', 'show']);
-        Route::get('pagu-anggaran/{paguAnggaran}/histori', [PaguAnggaranController::class, 'histori'])->name('pagu-anggaran.histori');
-        Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
+        // Admin Only Master Data
+        Route::middleware('role:admin')->group(function () {
+            Route::get('profil', [ProfilPerusahaanController::class, 'index'])->name('profil.index');
+            Route::put('profil', [ProfilPerusahaanController::class, 'update'])->name('profil.update');
+            Route::resource('kategori-rekening', KategoriRekeningController::class)->except(['create', 'edit', 'show']);
+            Route::resource('rekening-belanja', RekeningBelanjaController::class)->except(['create', 'edit', 'show']);
+            Route::get('pagu-anggaran/{paguAnggaran}/histori', [PaguAnggaranController::class, 'histori'])->name('pagu-anggaran.histori');
+            Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
+            Route::resource('user', UserController::class)->except(['create', 'edit', 'show']);
+        });
+
+        // Accessible to Admin & Operator
         Route::resource('bank', BankController::class)->except(['create', 'edit', 'show']);
         Route::resource('rekanan', RekananController::class)->except(['create', 'edit', 'show']);
     });
 
-    // Transaksi (CRUD)
+    // Transaksi
     Route::prefix('transaksi')->name('transaksi.')->group(function () {
+        // Admin Only Transaksi (Pergeseran PAGU)
+        Route::middleware('role:admin')->group(function () {
+            Route::get('pergeseran-pagu/{pergeseranPagu}/cetak', [PergeseranPaguController::class, 'cetak'])->name('pergeseran-pagu.cetak');
+            Route::resource('pergeseran-pagu', PergeseranPaguController::class);
+        });
+
+        // Accessible to Admin & Operator
         Route::get('kontrak/{kontrak}/cetak', [KontrakController::class, 'cetak'])->name('kontrak.cetak');
         Route::resource('kontrak', KontrakController::class);
         Route::resource('realisasi', RealisasiAnggaranController::class);
-        Route::get('pergeseran-pagu/{pergeseranPagu}/cetak', [PergeseranPaguController::class, 'cetak'])->name('pergeseran-pagu.cetak');
-        Route::resource('pergeseran-pagu', PergeseranPaguController::class);
     });
 
-    // Laporan
+    // Laporan (Accessible to Admin & Operator)
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/', [LaporanController::class, 'index'])->name('index');
         

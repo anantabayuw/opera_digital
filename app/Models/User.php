@@ -47,4 +47,32 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Check if user is administrator.
+     */
+    public function isAdmin(): bool
+    {
+        return strtolower($this->role) === 'admin';
+    }
+
+    /**
+     * Check if user is operator.
+     */
+    public function isOperator(): bool
+    {
+        return strtolower($this->role) === 'operator';
+    }
+
+    /**
+     * Get human-readable role name.
+     */
+    public function getRoleLabelAttribute(): string
+    {
+        return match (strtolower($this->role)) {
+            'admin' => 'Administrator',
+            'operator' => 'Operator',
+            default => ucfirst($this->role),
+        };
+    }
 }
