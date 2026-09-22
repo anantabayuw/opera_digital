@@ -84,7 +84,7 @@
         <div class="nav-item-custom">
             <a href="{{ route('transaksi.kontrak.index') }}" class="nav-link-custom {{ request()->routeIs('transaksi.kontrak.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-file-contract"></i>
-                <span>Kontrak</span>
+                <span>Belanja Barang/Jasa</span>
             </a>
         </div>
         <div class="nav-item-custom">

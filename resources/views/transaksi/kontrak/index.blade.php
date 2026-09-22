@@ -7,11 +7,11 @@
     <!-- Header -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
-            <h4 class="fw-bold text-dark mb-1">Transaksi Kontrak Pengadaan</h4>
+            <h4 class="fw-bold text-dark mb-1">Transaksi Barang dan Jasa</h4>
             <p class="text-muted small mb-0">Daftar kontrak kerja, SPK, dan perjanjian pengadaan dengan pihak ketiga</p>
         </div>
         <a href="{{ route('transaksi.kontrak.create') }}" class="btn btn-custom-primary">
-            <i class="fa-solid fa-plus me-1"></i> Buat Kontrak Baru
+            <i class="fa-solid fa-plus me-1"></i> Buat Belanjana Baru
         </a>
     </div>
 
