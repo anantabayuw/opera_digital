@@ -19,6 +19,7 @@ class InputPptkSeed extends Seeder
             ['nama' => 'SRI HADIYANTO, SH.', 'nip' => ''],
             ['nama' => 'WASITO KRISTANTO, ST, M.Si', 'nip' => ''],
             ['nama' => 'dr. NURBAITI, Sp.THT-KL', 'nip' => ''],
+            ['nama' => 'dr. Ananta Bayu, Sp.Kejiwaan', 'nip' => ''],
         ]);
     }
 }
