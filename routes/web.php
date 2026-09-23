@@ -6,6 +6,7 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Master\BankController;
 use App\Http\Controllers\Master\KategoriRekeningController;
 use App\Http\Controllers\Master\PaguAnggaranController;
+use App\Http\Controllers\Master\PptkController;
 use App\Http\Controllers\Master\ProfilPerusahaanController;
 use App\Http\Controllers\Master\RekananController;
 use App\Http\Controllers\Master\RekeningBelanjaController;
@@ -41,6 +42,7 @@ Route::middleware('auth')->group(function () {
             Route::resource('rekening-belanja', RekeningBelanjaController::class)->except(['create', 'edit', 'show']);
             Route::get('pagu-anggaran/{paguAnggaran}/histori', [PaguAnggaranController::class, 'histori'])->name('pagu-anggaran.histori');
             Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
+            Route::resource('pptk', PptkController::class)->except(['create', 'edit', 'show']);
             Route::resource('user', UserController::class)->except(['create', 'edit', 'show']);
         });
 
