@@ -16,7 +16,7 @@ class UserController extends Controller
      */
     public function index()
     {
-        $data = User::orderBy('name', 'asc')->get();
+        $data = User::withCount('rekeningBelanjas')->orderBy('name', 'asc')->get();
         $totalUsers = $data->count();
         $totalAdmin = $data->where('role', 'admin')->count();
         $totalOperator = $data->where('role', 'operator')->count();

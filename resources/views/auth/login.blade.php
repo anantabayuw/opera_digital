@@ -21,7 +21,7 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            background: linear-gradient(135deg, #1c1917 0%, #292524 50%, #0c0a09 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -66,7 +66,7 @@
             transform: scale(0.85);
         }
         .swal2-popup.swal2-toast .swal2-timer-progress-bar {
-            background: #3b82f6 !important;
+            background: #ea580c !important;
         }
 
         /* Decorative background elements */
@@ -75,7 +75,7 @@
             width: 450px;
             height: 450px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, rgba(59, 130, 246, 0) 70%);
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.28) 0%, rgba(249, 115, 22, 0) 70%);
             top: -100px;
             left: -100px;
             pointer-events: none;
@@ -86,7 +86,7 @@
             width: 450px;
             height: 450px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(139, 92, 246, 0) 70%);
+            background: radial-gradient(circle, rgba(234, 88, 12, 0.22) 0%, rgba(234, 88, 12, 0) 70%);
             bottom: -100px;
             right: -100px;
             pointer-events: none;
@@ -95,7 +95,7 @@
         .login-card {
             background: #ffffff;
             border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
             width: 100%;
             max-width: 440px;
             overflow: hidden;
@@ -111,14 +111,14 @@
         .brand-logo-wrap {
             width: 64px;
             height: 64px;
-            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            background: linear-gradient(135deg, #f97316, #ea580c);
             border-radius: 18px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             font-size: 28px;
             color: #ffffff;
-            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
             margin-bottom: 16px;
         }
 
@@ -131,6 +131,11 @@
             border: 1px solid #cbd5e1;
             padding-left: 44px;
             height: calc(3.2rem + 2px);
+        }
+
+        .form-floating > .form-control:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 0.25rem rgba(249, 115, 22, 0.2);
         }
 
         .form-floating > label {
@@ -148,8 +153,18 @@
             z-index: 4;
         }
 
+        .form-check-input:checked {
+            background-color: #ea580c;
+            border-color: #ea580c;
+        }
+
+        .form-check-input:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 0.25rem rgba(249, 115, 22, 0.2);
+        }
+
         .btn-login {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            background: linear-gradient(135deg, #f97316, #ea580c);
             color: #ffffff;
             border: none;
             padding: 13px;
@@ -158,23 +173,23 @@
             font-size: 15px;
             letter-spacing: 0.3px;
             transition: all 0.25s ease;
-            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+            box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
         }
 
         .btn-login:hover {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            background: linear-gradient(135deg, #ea580c, #c2410c);
             transform: translateY(-2px);
-            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+            box-shadow: 0 8px 22px rgba(234, 88, 12, 0.45);
             color: #fff;
         }
 
         .credentials-box {
-            background-color: #f8fafc;
-            border: 1px dashed #cbd5e1;
+            background-color: #fff7ed;
+            border: 1px dashed #fdba74;
             border-radius: 12px;
             padding: 12px 14px;
             font-size: 12px;
-            color: #475569;
+            color: #9a3412;
         }
     </style>
 </head>
@@ -184,9 +199,15 @@
 
     <div class="login-card">
         <div class="login-header">
-            <div class="brand-logo-wrap">
-                <i class="fa-solid fa-chart-pie"></i>
-            </div>
+           
+                 <!-- Logo kecil -->
+        <div class="text-center mb-3">
+            <img src="{{ asset('assets/images/Copilot_20260924_131827.png') }}" 
+                 alt="Logo Opera Digital" 
+                 class="img-fluid" 
+                 style="max-width: 80px;">
+        </div>
+            
             <h4 class="fw-bold text-dark mb-1">Opera Digital</h4>
             <p class="text-muted small mb-0">Sistem Monitoring Realisasi Anggaran</p>
         </div>

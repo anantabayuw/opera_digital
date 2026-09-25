@@ -75,4 +75,27 @@ class User extends Authenticatable
             default => ucfirst($this->role),
         };
     }
+
+    /**
+     * Rekening Belanja yang ditugaskan ke operator ini.
+     */
+    public function rekeningBelanjas(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(RekeningBelanja::class, 'operator_rekening_belanjas', 'user_id', 'rekening_belanja_id')
+            ->withTimestamps();
+    }
+
+    /**
+     * Dapatkan ID rekening belanja yang dimapping untuk user ini.
+     * Jika admin, mengembalikan null (akses seluruh rekening tanpa batas).
+     * Jika operator, mengembalikan array of ID rekening yang dimapping.
+     */
+    public function getAccessibleRekeningIds(): ?array
+    {
+        if ($this->isAdmin()) {
+            return null; // Akses penuh ke semua rekening
+        }
+
+        return $this->rekeningBelanjas()->pluck('rekening_belanjas.id')->toArray();
+    }
 }

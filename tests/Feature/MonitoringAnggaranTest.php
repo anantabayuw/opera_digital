@@ -232,7 +232,7 @@ class MonitoringAnggaranTest extends TestCase
         // 1. Index Kontrak
         $resKontrak = $this->actingAs($user)->get('/transaksi/kontrak');
         $resKontrak->assertStatus(200);
-        $resKontrak->assertSee('Transaksi Kontrak Pengadaan');
+        $resKontrak->assertSee('Transaksi Barang dan Jasa');
 
         // 2. Index Realisasi
         $resReal = $this->actingAs($user)->get('/transaksi/realisasi');

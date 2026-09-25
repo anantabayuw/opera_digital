@@ -128,14 +128,15 @@
                 <table class="table table-hover datatable align-middle w-100">
                     <thead>
                         <tr>
-                            <th width="5%">No</th>
-                            <th width="12%">Kode Rekening</th>
-                            <th width="25%">Nama Rekening Belanja</th>
-                            <th width="8%" class="text-center">TA</th>
-                            <th width="14%" class="text-end">Jumlah PAGU</th>
-                            <th width="14%" class="text-end">Realisasi Belanja</th>
-                            <th width="14%" class="text-end">Sisa Anggaran</th>
-                            <th width="8%" class="text-center">% Serap</th>
+                            <th width="4%">No</th>
+                            <th width="10%">Kode Rekening</th>
+                            <th width="20%">Nama Rekening Belanja</th>
+                            <th width="15%">PPTK</th>
+                            <th width="6%" class="text-center">TA</th>
+                            <th width="13%" class="text-end">Jumlah PAGU</th>
+                            <th width="13%" class="text-end">Realisasi Belanja</th>
+                            <th width="13%" class="text-end">Sisa Anggaran</th>
+                            <th width="6%" class="text-center">% Serap</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -144,6 +145,7 @@
                                 $real = $item->total_realisasi;
                                 $sisa = $item->sisa_anggaran;
                                 $persen = $item->persentase_realisasi;
+                                $namaPptk = $item->nama_pptk;
                             @endphp
                             <tr>
                                 <td>{{ $index + 1 }}</td>
@@ -153,6 +155,15 @@
                                 <td>
                                     <div class="fw-bold text-dark">{{ $item->rekeningBelanja->nama_rekening ?? '-' }}</div>
                                     <small class="text-muted">{{ $item->rekeningBelanja->kategoriRekening->nama_kategori ?? '-' }}</small>
+                                </td>
+                                <td>
+                                    @if($namaPptk && $namaPptk !== '-')
+                                        <div class="fw-semibold text-dark small">
+                                            <i class="fa-solid fa-user-tie text-primary me-1"></i> {{ $namaPptk }}
+                                        </div>
+                                    @else
+                                        <span class="text-muted small fst-italic">-</span>
+                                    @endif
                                 </td>
                                 <td class="text-center">
                                     <span class="badge bg-light text-dark border">{{ $item->tahun_anggaran }}</span>
@@ -181,7 +192,8 @@
                                 <th></th>
                                 <th></th>
                                 <th></th>
-                                <th class="text-end">TOTAL KESELURUHAN:</th>
+                                <th></th>
+                                <th class="text-end">TOTAL:</th>
                                 <th class="text-end text-primary">Rp {{ number_format($totalPagu, 0, ',', '.') }}</th>
                                 <th class="text-end text-success">Rp {{ number_format($totalRealisasi, 0, ',', '.') }}</th>
                                 <th class="text-end text-danger">Rp {{ number_format($totalSisa, 0, ',', '.') }}</th>

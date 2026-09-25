@@ -4,8 +4,8 @@
                    Sistem Monitoring & Realisasi Anggaran
 ================================================================================
 Dibuat Pada           : 2026-09-04 18:50:00 WIB
-Pembaruan Terakhir    : 2026-09-07 15:35:00 WIB
-Status Versi          : v1.3.0 (Stable Release)
+Pembaruan Terakhir    : 2026-09-24 12:15:00 WIB
+Status Versi          : v1.4.0 (Stable Release)
 ================================================================================
 
 Format Standar Changelog:
@@ -14,6 +14,40 @@ Format Standar Changelog:
   [PERBAIKAN]: Perbaikan bug atau penanganan kesalahan logika
   [HAPUS]    : Penghapusan modul / kode / dependensi yang tidak digunakan
   [DATABASE] : Perubahan skema tabel, migration, atau seeder
+
+================================================================================
+[v1.4.0] - 2026-09-24 | 12:30:00 WIB
+================================================================================
+
+1. MODUL MASTER MAPPING REKENING BELANJA (PPTK & OPERATOR)
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-24 12:30:00 WIB
+- [TAMBAH]   Modul Master Mapping terpadu (App\Http\Controllers\Master\MappingRekeningController).
+- [TAMBAH]   Fitur INSTANT AUTO-SAVE pada modal checklist mapping: setiap kali checkbox dicentang/dilepas 
+             atau tombol 'Pilih Semua' / 'Hapus Pilihan' ditekan, mapping otomatis tersimpan secara real-time via AJAX 
+             disertai visual status badge (Menyimpan... -> Tersimpan Otomatis).
+- [TAMBAH]   Dukungan pemetaan 1-ke-banyak (many-to-many) antara PPTK dengan Rekening Belanja.
+- [TAMBAH]   Dukungan pemetaan 1-ke-banyak (many-to-many) antara User Operator dengan Rekening Belanja.
+- [TAMBAH]   INTEGRASI PPTK PADA SELURUH LAPORAN: Nama PPTK otomatis muncul di semua modul laporan 
+             (Laporan Realisasi & Sisa Anggaran, Laporan Status Kontrak, dan Cetak PDF / Print Preview).
+- [TAMBAH]   FILTERING HAK AKSES OPERATOR: Ketika user dengan role 'Operator' login, seluruh data 
+             PAGU Anggaran, Kontrak, Realisasi Belanja, Laporan, dan Dashboard secara otomatis terfilter 
+             hanya menampilkan data rekening belanja yang telah dimappingkan ke operator tersebut.
+- [TAMBAH]   Audit Trail / Log Riwayat Mapping (tabel mapping_histories) mencatat:
+             * Target pemetaan (PPTK / Operator).
+             * Admin yang melakukan perubahan.
+             * Waktu perubahan & IP Address.
+             * Jumlah & snapshot daftar kode/nama rekening belanja yang di-assign.
+             * Catatan / memo keterangan dari Admin.
+             * Modal detail snapshot inspeksi log riwayat.
+- [TAMBAH]   Integrasi badge indikator jumlah rekening dan shortcut mapping pada:
+             * Master PPTK (resources/views/master/pptk/index.blade.php).
+             * Manajemen Pengguna (resources/views/master/user/index.blade.php).
+             * Sidebar Navigasi Master Data (layouts/sidebar.blade.php).
+- [DATABASE] Tabel pivot 'pptk_rekening_belanjas' (foreign key ke pptks dan rekening_belanjas).
+- [DATABASE] Tabel pivot 'operator_rekening_belanjas' (foreign key ke users dan rekening_belanjas).
+- [DATABASE] Tabel log 'mapping_histories' (audit trail perubahan pemetaan).
+- [TAMBAH]   Pengujian otomatis Feature Test komprehensif (Tests\Feature\MasterMappingRekeningTest - 7 tests passed, 37 assertions).
 
 ================================================================================
 [v1.3.0] - 2026-09-07 | 15:35:00 WIB

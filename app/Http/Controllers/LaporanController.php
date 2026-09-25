@@ -18,22 +18,22 @@ class LaporanController extends Controller
      */
     public function index()
     {
-        // Rekap Statistik Keseluruhan
-        $totalPagu = (float) PaguAnggaran::sum('jumlah_pagu');
-        $totalRealisasi = (float) RealisasiAnggaran::sum('jumlah_realisasi');
+        // Rekap Statistik Keseluruhan (berdasarkan hak akses user/operator)
+        $totalPagu = (float) PaguAnggaran::forUser()->sum('jumlah_pagu');
+        $totalRealisasi = (float) RealisasiAnggaran::forUser()->sum('jumlah_realisasi');
         $totalSisa = $totalPagu - $totalRealisasi;
         $persenSerapan = $totalPagu > 0 ? round(($totalRealisasi / $totalPagu) * 100, 2) : 0;
 
-        $totalKontrak = Kontrak::count();
-        $kontrakSelesai = Kontrak::where('status', 'selesai')->count();
-        $kontrakBerjalan = Kontrak::where('status', 'berjalan')->count();
-        $totalNilaiKontrak = (float) Kontrak::sum('nilai_kontrak');
+        $totalKontrak = Kontrak::forUser()->count();
+        $kontrakSelesai = Kontrak::forUser()->where('status', 'selesai')->count();
+        $kontrakBerjalan = Kontrak::forUser()->where('status', 'berjalan')->count();
+        $totalNilaiKontrak = (float) Kontrak::forUser()->sum('nilai_kontrak');
 
         $totalPergeseran = PergeseranPagu::count();
         $totalNominalPergeseran = (float) PergeseranPagu::sum('nominal_pergeseran');
 
         // Daftar tahun untuk filter cepat
-        $daftarTahun = PaguAnggaran::select('tahun_anggaran')
+        $daftarTahun = PaguAnggaran::forUser()->select('tahun_anggaran')
             ->distinct()
             ->orderBy('tahun_anggaran', 'desc')
             ->pluck('tahun_anggaran')
@@ -173,8 +173,9 @@ class LaporanController extends Controller
      */
     public function realisasiAnggaran(Request $request)
     {
-        $query = PaguAnggaran::with([
+        $query = PaguAnggaran::forUser()->with([
             'rekeningBelanja.kategoriRekening',
+            'rekeningBelanja.pptks',
             'realisasiAnggarans'
         ]);
 
@@ -210,7 +211,7 @@ class LaporanController extends Controller
         $totalSisa = $totalPagu - $totalRealisasi;
         $persenSerapan = $totalPagu > 0 ? round(($totalRealisasi / $totalPagu) * 100, 2) : 0;
 
-        $daftarTahun = PaguAnggaran::select('tahun_anggaran')
+        $daftarTahun = PaguAnggaran::forUser()->select('tahun_anggaran')
             ->distinct()
             ->orderBy('tahun_anggaran', 'desc')
             ->pluck('tahun_anggaran')
@@ -235,8 +236,9 @@ class LaporanController extends Controller
      */
     public function cetakRealisasiAnggaran(Request $request)
     {
-        $query = PaguAnggaran::with([
+        $query = PaguAnggaran::forUser()->with([
             'rekeningBelanja.kategoriRekening',
+            'rekeningBelanja.pptks',
             'realisasiAnggarans'
         ]);
 
@@ -287,9 +289,9 @@ class LaporanController extends Controller
      */
     public function kontrak(Request $request)
     {
-        $query = Kontrak::with([
+        $query = Kontrak::forUser()->with([
             'rekanan',
-            'paguAnggaran.rekeningBelanja',
+            'paguAnggaran.rekeningBelanja.pptks',
             'realisasiAnggarans'
         ]);
 
@@ -344,7 +346,7 @@ class LaporanController extends Controller
         $countBerjalan = $data->where('status', 'berjalan')->count();
         $countBatal = $data->where('status', 'dibatalkan')->count();
 
-        $daftarTahun = PaguAnggaran::select('tahun_anggaran')
+        $daftarTahun = PaguAnggaran::forUser()->select('tahun_anggaran')
             ->distinct()
             ->orderBy('tahun_anggaran', 'desc')
             ->pluck('tahun_anggaran')
@@ -369,9 +371,9 @@ class LaporanController extends Controller
      */
     public function cetakKontrak(Request $request)
     {
-        $query = Kontrak::with([
+        $query = Kontrak::forUser()->with([
             'rekanan',
-            'paguAnggaran.rekeningBelanja',
+            'paguAnggaran.rekeningBelanja.pptks',
             'realisasiAnggarans'
         ]);
 

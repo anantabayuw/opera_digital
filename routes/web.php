@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\Master\BankController;
 use App\Http\Controllers\Master\KategoriRekeningController;
+use App\Http\Controllers\Master\MappingRekeningController;
 use App\Http\Controllers\Master\PaguAnggaranController;
 use App\Http\Controllers\Master\PptkController;
 use App\Http\Controllers\Master\ProfilPerusahaanController;
@@ -44,6 +45,14 @@ Route::middleware('auth')->group(function () {
             Route::resource('pagu-anggaran', PaguAnggaranController::class)->except(['create', 'edit', 'show']);
             Route::resource('pptk', PptkController::class)->except(['create', 'edit', 'show']);
             Route::resource('user', UserController::class)->except(['create', 'edit', 'show']);
+
+            // Master Mapping Rekening Belanja (PPTK & Operator)
+            Route::get('mapping-rekening', [MappingRekeningController::class, 'index'])->name('mapping-rekening.index');
+            Route::get('mapping-rekening/pptk/{pptk}', [MappingRekeningController::class, 'getPptkMapping'])->name('mapping-rekening.pptk.get');
+            Route::post('mapping-rekening/pptk/{pptk}', [MappingRekeningController::class, 'updatePptk'])->name('mapping-rekening.pptk.update');
+            Route::get('mapping-rekening/operator/{user}', [MappingRekeningController::class, 'getOperatorMapping'])->name('mapping-rekening.operator.get');
+            Route::post('mapping-rekening/operator/{user}', [MappingRekeningController::class, 'updateOperator'])->name('mapping-rekening.operator.update');
+            Route::get('mapping-rekening/histori/{history}', [MappingRekeningController::class, 'getHistoriDetail'])->name('mapping-rekening.histori.detail');
         });
 
         // Accessible to Admin & Operator

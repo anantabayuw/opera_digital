@@ -11,7 +11,7 @@
             <p class="text-muted small mb-0">Daftar kontrak kerja, SPK, dan perjanjian pengadaan dengan pihak ketiga</p>
         </div>
         <a href="{{ route('transaksi.kontrak.create') }}" class="btn btn-custom-primary">
-            <i class="fa-solid fa-plus me-1"></i> Buat Belanjana Baru
+            <i class="fa-solid fa-plus me-1"></i> Tambah Belanja Baru
         </a>
     </div>
 

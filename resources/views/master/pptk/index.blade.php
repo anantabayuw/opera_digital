@@ -7,12 +7,17 @@
     <!-- Header -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
         <div>
-            <h4 class="fw-bold text-dark mb-1">Master PPTK</h4>
+            <h4 class="fw-bold text-dark mb-1">Data PPTK</h4>
             <p class="text-muted small mb-0">Kelola direktori Pejabat Pelaksana Teknis Kegiatan (PPTK)</p>
         </div>
-        <button type="button" class="btn btn-custom-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
-            <i class="fa-solid fa-plus me-1"></i> Tambah PPTK
-        </button>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('master.mapping-rekening.index', ['tab' => 'pptk']) }}" class="btn btn-outline-primary">
+                <i class="fa-solid fa-network-wired me-1"></i> Mapping Rekening
+            </a>
+            <button type="button" class="btn btn-custom-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+                <i class="fa-solid fa-plus me-1"></i> Tambah PPTK
+            </button>
+        </div>
     </div>
 
     <!-- Data Card -->
@@ -23,9 +28,10 @@
                     <thead>
                         <tr>
                             <th width="5%">No</th>
-                            <th width="35%">Nama PPTK</th>
-                            <th width="25%">NIP</th>
-                            <th width="25%">Keterangan</th>
+                            <th width="30%">Nama PPTK</th>
+                            <th width="20%">NIP</th>
+                            <th width="15%" class="text-center">Rekening Belanja</th>
+                            <th width="20%">Keterangan</th>
                             <th width="10%" class="text-center">Aksi</th>
                         </tr>
                     </thead>
@@ -35,7 +41,6 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td>
                                     <div class="fw-bold text-dark">
-                                        <!-- <i class="fa-solid fa-user-tie text-primary me-2"></i> -->
                                         {{ $item->nama }}
                                     </div>
                                 </td>
@@ -48,11 +53,27 @@
                                         <span class="text-muted">-</span>
                                     @endif
                                 </td>
+                                <td class="text-center">
+                                    <a href="{{ route('master.mapping-rekening.index', ['tab' => 'pptk']) }}" class="text-decoration-none">
+                                        @if(($item->rekening_belanjas_count ?? 0) > 0)
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 rounded-pill fw-semibold">
+                                                <i class="fa-solid fa-receipt me-1"></i> {{ $item->rekening_belanjas_count }} Rekening
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-muted border px-2 py-1 rounded-pill">
+                                                Belum Diatur
+                                            </span>
+                                        @endif
+                                    </a>
+                                </td>
                                 <td>
                                     <span class="text-muted small">{{ $item->keterangan ?? '-' }}</span>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
+                                        <a href="{{ route('master.mapping-rekening.index', ['tab' => 'pptk']) }}" class="btn btn-outline-primary rounded-2 me-1" title="Atur Mapping Rekening">
+                                            <i class="fa-solid fa-list-check"></i>
+                                        </a>
                                         <button type="button" class="btn btn-outline-warning rounded-2 me-1 btn-edit" 
                                             data-id="{{ $item->id }}"
                                             data-nama="{{ $item->nama }}"

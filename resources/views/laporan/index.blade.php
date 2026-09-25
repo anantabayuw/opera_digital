@@ -11,7 +11,7 @@
             <p class="text-muted small mb-0">Cetak rekapitulasi, monitoring serapan, dan unduh laporan resmi berstandar instansi</p>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill fs-7">
+            <span class="badge bg-primary bg-opacity-10 text-alert border border-primary border-opacity-25 px-3 py-2 rounded-pill fs-7">
                 <i class="fa-solid fa-calendar-check me-1"></i> Data Terkini {{ date('d F Y') }}
             </span>
         </div>

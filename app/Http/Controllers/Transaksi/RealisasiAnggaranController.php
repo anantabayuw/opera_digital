@@ -15,7 +15,8 @@ class RealisasiAnggaranController extends Controller
 {
     public function index()
     {
-        $data = RealisasiAnggaran::with(['paguAnggaran.rekeningBelanja', 'kontrak', 'rekanan', 'kategoriPermasalahan'])
+        $data = RealisasiAnggaran::forUser()
+            ->with(['paguAnggaran.rekeningBelanja.pptks', 'kontrak', 'rekanan', 'kategoriPermasalahan'])
             ->latest('tanggal_realisasi')
             ->get();
 
@@ -24,13 +25,14 @@ class RealisasiAnggaranController extends Controller
 
     public function create()
     {
-        $pagus = PaguAnggaran::with('rekeningBelanja')->get();
+        $pagus = PaguAnggaran::forUser()->with('rekeningBelanja.pptks')->get();
         
         // Sinkronisasi status kontrak
-        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+        Kontrak::forUser()->where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
 
         // Hanya kontrak yang berjalan dan masih ada sisa pembayaran yang dimunculkan
-        $kontraks = Kontrak::with(['rekanan', 'realisasiAnggarans'])
+        $kontraks = Kontrak::forUser()
+            ->with(['rekanan', 'realisasiAnggarans', 'paguAnggaran.rekeningBelanja.pptks'])
             ->where('status', 'berjalan')
             ->get()
             ->filter(function ($ktr) {
@@ -114,13 +116,14 @@ class RealisasiAnggaranController extends Controller
 
     public function edit(RealisasiAnggaran $realisasi)
     {
-        $pagus = PaguAnggaran::with('rekeningBelanja')->get();
+        $pagus = PaguAnggaran::forUser()->with('rekeningBelanja.pptks')->get();
 
         // Sinkronisasi status kontrak
-        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+        Kontrak::forUser()->where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
 
         // Tampilkan kontrak yang berjalan (sisa > 0) ATAU kontrak yang sedang terpilih di data realisasi ini
-        $kontraks = Kontrak::with(['rekanan', 'realisasiAnggarans'])
+        $kontraks = Kontrak::forUser()
+            ->with(['rekanan', 'realisasiAnggarans', 'paguAnggaran.rekeningBelanja.pptks'])
             ->where(function ($query) use ($realisasi) {
                 $query->where('status', 'berjalan');
                 if ($realisasi->kontrak_id) {

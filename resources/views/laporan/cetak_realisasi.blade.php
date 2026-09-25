@@ -359,15 +359,15 @@
             <table class="table-laporan">
                 <thead>
                     <tr>
-                        <th width="4%">No</th>
-                        <th width="12%">Kode Rekening</th>
-                        <th width="26%">Nama Rekening Belanja</th>
-                        <th width="14%">Kategori Rekening</th>
-                        <th width="6%">TA</th>
-                        <th width="13%">PAGU (Rp)</th>
-                        <th width="13%">Realisasi (Rp)</th>
-                        <th width="13%">Sisa Saldo (Rp)</th>
-                        <th width="6%">% Serap</th>
+                        <th width="3%">No</th>
+                        <th width="10%">Kode Rekening</th>
+                        <th width="20%">Nama Rekening Belanja</th>
+                        <th width="15%">PPTK Penanggung Jawab</th>
+                        <th width="5%">TA</th>
+                        <th width="12%">PAGU (Rp)</th>
+                        <th width="12%">Realisasi (Rp)</th>
+                        <th width="12%">Sisa Saldo (Rp)</th>
+                        <th width="5%">% Serap</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -376,12 +376,13 @@
                             $real = $item->total_realisasi;
                             $sisa = $item->sisa_anggaran;
                             $persen = $item->persentase_realisasi;
+                            $namaPptk = $item->nama_pptk;
                         @endphp
                         <tr>
                             <td class="text-center">{{ $index + 1 }}</td>
                             <td class="text-center font-monospace">{{ $item->rekeningBelanja->kode_rekening ?? '-' }}</td>
                             <td><strong>{{ $item->rekeningBelanja->nama_rekening ?? '-' }}</strong></td>
-                            <td>{{ $item->rekeningBelanja->kategoriRekening->nama_kategori ?? '-' }}</td>
+                            <td>{{ $namaPptk && $namaPptk !== '-' ? $namaPptk : '-' }}</td>
                             <td class="text-center">{{ $item->tahun_anggaran }}</td>
                             <td class="text-end fw-bold">{{ number_format($item->jumlah_pagu, 0, ',', '.') }}</td>
                             <td class="text-end">{{ number_format($real, 0, ',', '.') }}</td>

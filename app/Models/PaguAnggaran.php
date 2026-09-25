@@ -70,4 +70,33 @@ class PaguAnggaran extends Model
         if ($this->jumlah_pagu <= 0) return 0;
         return round(($this->total_realisasi / $this->jumlah_pagu) * 100, 2);
     }
+
+    /**
+     * Scope untuk memfilter PAGU berdasarkan hak akses user login
+     */
+    public function scopeForUser($query, ?User $user = null)
+    {
+        $user = $user ?: auth()->user();
+        if (!$user || $user->isAdmin()) {
+            return $query;
+        }
+
+        $accessibleIds = $user->getAccessibleRekeningIds();
+        if ($accessibleIds !== null) {
+            return $query->whereIn('rekening_belanja_id', $accessibleIds);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Helper nama PPTK penanggung jawab rekening belanja ini
+     */
+    public function getNamaPptkAttribute(): string
+    {
+        if (!$this->rekeningBelanja) {
+            return '-';
+        }
+        return $this->rekeningBelanja->nama_pptk ?: '-';
+    }
 }

@@ -51,7 +51,13 @@
         <div class="nav-item-custom">
             <a href="{{ route('master.pptk.index') }}" class="nav-link-custom {{ request()->routeIs('master.pptk.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-user-tie"></i>
-                <span>Master PPTK</span>
+                <span>PPTK</span>
+            </a>
+        </div>
+        <div class="nav-item-custom">
+            <a href="{{ route('master.mapping-rekening.index') }}" class="nav-link-custom {{ request()->routeIs('master.mapping-rekening.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-network-wired"></i>
+                <span>Mapping Rekening</span>
             </a>
         </div>
         @endif

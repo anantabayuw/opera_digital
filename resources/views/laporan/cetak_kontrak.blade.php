@@ -396,6 +396,9 @@
                             <td>
                                 <div>{{ $item->paguAnggaran->rekeningBelanja->nama_rekening ?? '-' }}</div>
                                 <small>TA: {{ $item->paguAnggaran->tahun_anggaran ?? '-' }}</small>
+                                @if($item->nama_pptk && $item->nama_pptk !== '-')
+                                    <br><small><strong>PPTK:</strong> {{ $item->nama_pptk }}</small>
+                                @endif
                             </td>
                             <td class="text-end fw-bold">{{ number_format($item->nilai_kontrak, 0, ',', '.') }}</td>
                             <td class="text-end">{{ number_format($real, 0, ',', '.') }}</td>

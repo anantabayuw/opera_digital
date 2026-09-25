@@ -153,7 +153,12 @@
                                 </td>
                                 <td>
                                     <div class="small fw-semibold text-dark">{{ $item->paguAnggaran->rekeningBelanja->nama_rekening ?? '-' }}</div>
-                                    <small class="text-muted">TA {{ $item->paguAnggaran->tahun_anggaran ?? '-' }}</small>
+                                    <div class="text-muted small">
+                                        <span>TA {{ $item->paguAnggaran->tahun_anggaran ?? '-' }}</span>
+                                        @if($item->nama_pptk && $item->nama_pptk !== '-')
+                                            &bull; <span class="text-primary fw-medium"><i class="fa-solid fa-user-tie me-1"></i>{{ $item->nama_pptk }}</span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="text-end fw-bold text-dark">
                                     Rp {{ number_format($item->nilai_kontrak, 0, ',', '.') }}

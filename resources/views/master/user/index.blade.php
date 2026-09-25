@@ -10,9 +10,14 @@
             <h4 class="fw-bold text-dark mb-1">Manajemen Pengguna</h4>
             <p class="text-muted small mb-0">Kelola akun pengguna sistem dan hak akses (Administrator & Operator)</p>
         </div>
-        <button type="button" class="btn btn-custom-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
-            <i class="fa-solid fa-user-plus me-1"></i> Tambah Pengguna
-        </button>
+        <div class="d-flex align-items-center gap-2">
+            <a href="{{ route('master.mapping-rekening.index', ['tab' => 'operator']) }}" class="btn btn-outline-info text-dark fw-semibold">
+                <i class="fa-solid fa-network-wired me-1"></i> Mapping Operator
+            </a>
+            <button type="button" class="btn btn-custom-primary" data-bs-toggle="modal" data-bs-target="#modalTambah">
+                <i class="fa-solid fa-user-plus me-1"></i> Tambah Pengguna
+            </button>
+        </div>
     </div>
 
     <!-- Summary Cards -->
@@ -66,10 +71,11 @@
                     <thead>
                         <tr>
                             <th width="5%">No</th>
-                            <th width="35%">Pengguna</th>
-                            <th width="20%">Role Akses</th>
-                            <th width="25%">Terdaftar Pada</th>
-                            <th width="15%" class="text-center">Aksi</th>
+                            <th width="30%">Pengguna</th>
+                            <th width="15%">Role Akses</th>
+                            <th width="20%" class="text-center">Rekening Belanja</th>
+                            <th width="18%">Terdaftar Pada</th>
+                            <th width="12%" class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -105,14 +111,38 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td class="text-center">
+                                    @if($item->role === 'operator')
+                                        <a href="{{ route('master.mapping-rekening.index', ['tab' => 'operator']) }}" class="text-decoration-none">
+                                            @if(($item->rekening_belanjas_count ?? 0) > 0)
+                                                <span class="badge bg-info-subtle text-info border border-info-subtle px-2 py-1 rounded-pill fw-semibold">
+                                                    <i class="fa-solid fa-receipt me-1"></i> {{ $item->rekening_belanjas_count }} Rekening
+                                                </span>
+                                            @else
+                                                <span class="badge bg-secondary-subtle text-muted border px-2 py-1 rounded-pill">
+                                                    Belum Diatur
+                                                </span>
+                                            @endif
+                                        </a>
+                                    @else
+                                        <span class="badge bg-light text-muted border px-2 py-1 rounded-pill small">
+                                            Akses Semua
+                                        </span>
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="text-dark small fw-medium">
                                         <i class="fa-regular fa-calendar-check text-muted me-1"></i>
-                                        {{ $item->created_at ? $item->created_at->locale('id')->isoFormat('D MMMM Y, HH:mm') : '-' }} WIB
+                                        {{ $item->created_at ? $item->created_at->locale('id')->isoFormat('D MMM Y, HH:mm') : '-' }} WIB
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group btn-group-sm">
+                                        @if($item->role === 'operator')
+                                            <a href="{{ route('master.mapping-rekening.index', ['tab' => 'operator']) }}" class="btn btn-outline-info rounded-2 me-1" title="Atur Mapping Rekening">
+                                                <i class="fa-solid fa-list-check"></i>
+                                            </a>
+                                        @endif
                                         <button type="button" class="btn btn-outline-warning rounded-2 me-1 btn-edit" 
                                             data-id="{{ $item->id }}"
                                             data-name="{{ $item->name }}"

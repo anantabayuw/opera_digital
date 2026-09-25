@@ -22,31 +22,7 @@
                 @csrf
 
                 <div class="row g-4">
-                    <!-- Nomor & Tanggal Realisasi -->
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="nomor_realisasi">Nomor Realisasi / SP2D / BKU <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control font-monospace" id="nomor_realisasi" name="nomor_realisasi" value="{{ old('nomor_realisasi') }}" placeholder="Contoh: SP2D/003/LS/VIII/2026" required>
-                    </div>
-
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="tanggal_realisasi">Tanggal Realisasi / Pencairan <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control" id="tanggal_realisasi" name="tanggal_realisasi" value="{{ old('tanggal_realisasi', date('Y-m-d')) }}" required>
-                    </div>
-
-                    <!-- Hubungan ke PAGU & Kontrak -->
-                    <div class="col-12 col-md-6">
-                        <label class="form-label" for="pagu_anggaran_id">Pos PAGU Anggaran <span class="text-danger">*</span></label>
-                        <select class="form-select select2" id="pagu_anggaran_id" name="pagu_anggaran_id" data-placeholder="-- Cari & Pilih Pos PAGU --" required>
-                            <option value=""></option>
-                            @foreach($pagus as $pagu)
-                                <option value="{{ $pagu->id }}" {{ old('pagu_anggaran_id') == $pagu->id ? 'selected' : '' }}>
-                                    [{{ $pagu->tahun_anggaran }}] {{ $pagu->rekeningBelanja->nama_rekening ?? '-' }} (Sisa: Rp {{ number_format($pagu->sisa_anggaran, 0, ',', '.') }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-6">
                         <label class="form-label" for="kontrak_id">Terkait Kontrak Kerja (Opsional)</label>
                         <select class="form-select select2" id="kontrak_id" name="kontrak_id" data-placeholder="-- Pilih Kontrak Kerja --">
                             <option value="">-- Tanpa Kontrak (Non-Kontrak / UP / GU) --</option>
@@ -61,6 +37,31 @@
                             @endforeach
                         </select>
                     </div>
+                    <!-- Nomor & Tanggal Realisasi -->
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="nomor_realisasi">Nomor Realisasi / SP2D / BKU <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control font-monospace" id="nomor_realisasi" name="nomor_realisasi" value="{{ old('nomor_realisasi') }}" placeholder="Contoh: SP2D/003/LS/VIII/2026" required>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="tanggal_realisasi">Tanggal Realisasi / Pencairan <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="tanggal_realisasi" name="tanggal_realisasi" value="{{ old('tanggal_realisasi', date('Y-m-d')) }}" required>
+                    </div>
+
+                    <!-- Hubungan ke PAGU & Kontrak -->
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="pagu_anggaran_id">Pos PAGU Anggaran <span class="text-danger">*</span></label>
+                        <select class="form-select select2" id="pagu_anggaran_id" name="pagu_anggaran_id" disabled data-placeholder="-- Cari & Pilih Pos PAGU --" required>
+                            <option value=""></option>
+                            @foreach($pagus as $pagu)
+                                <option value="{{ $pagu->id }}" {{ old('pagu_anggaran_id') == $pagu->id ? 'selected' : '' }}>
+                                    [{{ $pagu->tahun_anggaran }}] {{ $pagu->rekeningBelanja->nama_rekening ?? '-' }} (Sisa: Rp {{ number_format($pagu->sisa_anggaran, 0, ',', '.') }}) 
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                
 
                     <!-- Alert Pergeseran Otomatis jika PAGU berbeda -->
                     <div id="alertPergeseranOtomatis" class="col-12" style="display: none;">
@@ -80,7 +81,7 @@
                     <!-- Rekanan Penerima -->
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="rekanan_id">Vendor</label>
-                        <select class="form-select select2" id="rekanan_id" name="rekanan_id" data-placeholder="-- Cari & Pilih Rekanan --">
+                        <select disabled class="form-select select2" id="rekanan_id" name="rekanan_id" data-placeholder="-- Cari & Pilih Rekanan --">
                             <option value="">-- Pilih Rekanan (Jika Ada) --</option>
                             @foreach($rekanans as $rek)
                                 <option value="{{ $rek->id }}" {{ old('rekanan_id') == $rek->id ? 'selected' : '' }}>

@@ -178,4 +178,32 @@ class Kontrak extends Model
             }
         }
     }
+
+    /**
+     * Scope untuk memfilter Kontrak berdasarkan hak akses user login
+     */
+    public function scopeForUser($query, ?User $user = null)
+    {
+        $user = $user ?: auth()->user();
+        if (!$user || $user->isAdmin()) {
+            return $query;
+        }
+
+        $accessibleIds = $user->getAccessibleRekeningIds();
+        if ($accessibleIds !== null) {
+            return $query->whereHas('paguAnggaran', function ($q) use ($accessibleIds) {
+                $q->whereIn('rekening_belanja_id', $accessibleIds);
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Helper nama PPTK terkait
+     */
+    public function getNamaPptkAttribute(): string
+    {
+        return $this->paguAnggaran?->nama_pptk ?: '-';
+    }
 }

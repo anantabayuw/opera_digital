@@ -14,9 +14,10 @@ class KontrakController extends Controller
     public function index()
     {
         // Pastikan status kontrak tersinkronisasi dengan riwayat realisasi
-        Kontrak::where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
+        Kontrak::forUser()->where('status', '!=', 'dibatalkan')->get()->each->updateStatusOtomatis();
 
-        $data = Kontrak::with(['rekanan', 'paguAnggaran.rekeningBelanja', 'realisasiAnggarans'])
+        $data = Kontrak::forUser()
+            ->with(['rekanan', 'paguAnggaran.rekeningBelanja.pptks', 'realisasiAnggarans'])
             ->latest('tanggal_kontrak')
             ->get();
 
@@ -26,7 +27,8 @@ class KontrakController extends Controller
     public function create()
     {
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
-        $pagus = PaguAnggaran::with(['rekeningBelanja', 'realisasiAnggarans'])
+        $pagus = PaguAnggaran::forUser()
+            ->with(['rekeningBelanja.pptks', 'realisasiAnggarans'])
             ->orderBy('tahun_anggaran', 'desc')
             ->latest()
             ->get();
@@ -126,7 +128,8 @@ class KontrakController extends Controller
     public function edit(Kontrak $kontrak)
     {
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
-        $pagus = PaguAnggaran::with(['rekeningBelanja', 'realisasiAnggarans'])
+        $pagus = PaguAnggaran::forUser()
+            ->with(['rekeningBelanja.pptks', 'realisasiAnggarans'])
             ->orderBy('tahun_anggaran', 'desc')
             ->latest()
             ->get();

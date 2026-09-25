@@ -10,7 +10,7 @@ class PptkController extends Controller
 {
     public function index()
     {
-        $data = Pptk::orderBy('nama', 'asc')->get();
+        $data = Pptk::withCount('rekeningBelanjas')->orderBy('nama', 'asc')->get();
         return view('master.pptk.index', compact('data'));
     }
 
