@@ -70,6 +70,7 @@ Route::middleware('auth')->group(function () {
         });
 
         // Accessible to Admin & Operator
+        Route::get('kontrak/generate-nomor', [KontrakController::class, 'generateNomor'])->name('kontrak.generate-nomor');
         Route::get('kontrak/{kontrak}/cetak', [KontrakController::class, 'cetak'])->name('kontrak.cetak');
         Route::resource('kontrak', KontrakController::class);
         Route::resource('realisasi', RealisasiAnggaranController::class);

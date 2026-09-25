@@ -24,8 +24,14 @@
 
                 <div class="row g-4">
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="nomor_kontrak">Nomor Kontrak / SPK <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control font-monospace" id="nomor_kontrak" name="nomor_kontrak" value="{{ old('nomor_kontrak', $kontrak->nomor_kontrak) }}" required>
+                        <label class="form-label d-flex align-items-center justify-content-between" for="nomor_kontrak">
+                            <span>Nomor Kontrak / SPK <span class="text-danger">*</span></span>
+                            <span class="badge bg-secondary-subtle text-secondary border"><i class="fa-solid fa-lock me-1"></i> Terdaftar</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-primary"><i class="fa-solid fa-file-signature"></i></span>
+                            <input type="text" class="form-control font-monospace bg-light fw-bold text-dark" id="nomor_kontrak" name="nomor_kontrak" value="{{ old('nomor_kontrak', $kontrak->nomor_kontrak) }}" readonly required>
+                        </div>
                     </div>
 
                     <div class="col-12 col-md-6">

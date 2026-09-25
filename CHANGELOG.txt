@@ -4,8 +4,8 @@
                    Sistem Monitoring & Realisasi Anggaran
 ================================================================================
 Dibuat Pada           : 2026-09-04 18:50:00 WIB
-Pembaruan Terakhir    : 2026-09-25 08:45:00 WIB
-Status Versi          : v1.5.0 (Stable Release)
+Pembaruan Terakhir    : 2026-09-25 09:40:00 WIB
+Status Versi          : v1.6.0 (Stable Release)
 ================================================================================
 
 Format Standar Changelog:
@@ -14,6 +14,23 @@ Format Standar Changelog:
   [PERBAIKAN]: Perbaikan bug atau penanganan kesalahan logika
   [HAPUS]    : Penghapusan modul / kode / dependensi yang tidak digunakan
   [DATABASE] : Perubahan skema tabel, migration, atau seeder
+
+================================================================================
+[v1.6.0] - 2026-09-25 | 09:40:00 WIB
+================================================================================
+
+1. MODUL GENERATOR NOMOR KONTRAK / SPK OTOMATIS
+--------------------------------------------------------------------------------
+Waktu Rilis : 2026-09-25 09:40:00 WIB
+- [TAMBAH]   Generator Nomor Kontrak / SPK otomatis (App\Models\Kontrak::generateNomorKontrak) 
+             dengan format standar: {NO_URUT_3_DIGIT}/SPK/OPERA/{BULAN_ROMAWI}/{TAHUN} 
+             (Contoh: 001/SPK/OPERA/IX/2026).
+- [TAMBAH]   Endpoint AJAX GET /transaksi/kontrak/generate-nomor untuk sinkronisasi 
+             nomor secara dinamis saat tanggal kontrak dipilih atau diubah.
+- [UBAH]     Form input Nomor Kontrak pada Buat Kontrak (transaksi/kontrak/create.blade.php) 
+             dan Edit Kontrak (transaksi/kontrak/edit.blade.php) diubah menjadi otomatis (readonly) 
+             disertai badge indikator dan tombol refresh nomor.
+- [TAMBAH]   Pengujian otomatis Feature Test komprehensif (Tests\Feature\KontrakAutoNumberTest - 4 passed, 10 assertions).
 
 ================================================================================
 [v1.5.0] - 2026-09-25 | 08:45:00 WIB
@@ -31,6 +48,7 @@ Waktu Rilis : 2026-09-25 08:45:00 WIB
              panjang minimal 6 karakter, konfirmasi password, dan proteksi agar 
              password baru tidak boleh sama dengan password lama.
 - [TAMBAH]   Rute PUT /password (password.update) pada middleware auth.
+- [UBAH]     Mengembalikan skema warna template antarmuka ke palet warna awal (Modern Blue & Slate CoolAdmin).
 - [TAMBAH]   Dokumen IMPLEMENTATION_PLAN.md pada root projek sebagai pencatatan 
              rencana & arsitektur implementasi fitur berkelanjutan.
 - [TAMBAH]   Pengujian otomatis Feature Test komprehensif (Tests\Feature\UserPasswordTest - 7 passed, 21 assertions).

@@ -44,6 +44,42 @@ class Kontrak extends Model
         ];
     }
 
+    /**
+     * Generate Nomor Kontrak / SPK otomatis sesuai format standar.
+     * Format: {URUT}/SPK/OPERA/{BULAN_ROMAWI}/{TAHUN} (Contoh: 001/SPK/OPERA/IX/2026)
+     */
+    public static function generateNomorKontrak(?string $tanggal = null): string
+    {
+        $date = $tanggal ? \Carbon\Carbon::parse($tanggal) : now();
+        $year = $date->format('Y');
+        $month = (int) $date->format('n');
+
+        $romanMonths = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V', 6 => 'VI',
+            7 => 'VII', 8 => 'VIII', 9 => 'IX', 10 => 'X', 11 => 'XI', 12 => 'XII'
+        ];
+        $romanMonth = $romanMonths[$month] ?? 'I';
+
+        $existingInYear = self::whereYear('tanggal_kontrak', $year)->pluck('nomor_kontrak');
+        $maxNumber = 0;
+        foreach ($existingInYear as $no) {
+            if (preg_match('/^(\d+)/', (string) $no, $matches)) {
+                $maxNumber = max($maxNumber, (int) $matches[1]);
+            }
+        }
+        $nextNumber = max($maxNumber + 1, $existingInYear->count() + 1);
+
+        do {
+            $nomor = sprintf('%03d', $nextNumber) . "/SPK/OPERA/{$romanMonth}/{$year}";
+            $exists = self::where('nomor_kontrak', $nomor)->exists();
+            if ($exists) {
+                $nextNumber++;
+            }
+        } while ($exists);
+
+        return $nomor;
+    }
+
     public function rekanan(): BelongsTo
     {
         return $this->belongsTo(Rekanan::class, 'rekanan_id');

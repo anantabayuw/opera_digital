@@ -24,8 +24,20 @@
                 <div class="row g-4">
                     <!-- Info Utama Kontrak -->
                     <div class="col-12 col-md-6">
-                        <label class="form-label" for="nomor_kontrak">Nomor Kontrak / SPK <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control font-monospace" id="nomor_kontrak" name="nomor_kontrak" value="{{ old('nomor_kontrak') }}" placeholder="Contoh: 027/KTR-TI/OPERA/IV/2026" required>
+                        <label class="form-label d-flex align-items-center justify-content-between" for="nomor_kontrak">
+                            <span>Nomor Kontrak / SPK <span class="text-danger">*</span></span>
+                            <!-- <span class="badge bg-primary-subtle text-primary border"><i class="fa-solid fa-wand-magic-sparkles me-1"></i> Dibuat Otomatis</span> -->
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light text-primary"><i class="fa-solid fa-file-signature"></i></span>
+                            <input type="text" class="form-control font-monospace bg-light fw-bold text-dark" id="nomor_kontrak" name="nomor_kontrak" value="{{ old('nomor_kontrak', $nomorOtomatis) }}" readonly required>
+                            <button class="btn btn-outline-secondary" type="button" id="btnRefreshNomor" title="Perbarui Nomor Otomatis Sesuai Tanggal">
+                                <i class="fa-solid fa-arrows-rotate"></i>
+                            </button>
+                        </div>
+                        <div class="form-text small text-muted">
+                            <i class="fa-solid fa-circle-check text-success me-1"></i> Nomor kontrak digenerate otomatis berdasarkan urutan, bulan Romawi, dan tahun.
+                        </div>
                     </div>
 
                     <div class="col-12 col-md-6">
@@ -357,6 +369,37 @@
         });
 
         toggleRekananMode();
+
+        // Auto update nomor kontrak via AJAX when date changes or refresh button clicked
+        function fetchAutoNomorKontrak() {
+            let tanggal = $('#tanggal_kontrak').val();
+            let $input = $('#nomor_kontrak');
+            let $btn = $('#btnRefreshNomor');
+            
+            $btn.prop('disabled', true).find('i').addClass('fa-spin');
+
+            $.ajax({
+                url: "{{ route('transaksi.kontrak.generate-nomor') }}",
+                type: "GET",
+                data: { tanggal: tanggal },
+                success: function(res) {
+                    if (res && res.nomor_kontrak) {
+                        $input.val(res.nomor_kontrak);
+                    }
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).find('i').removeClass('fa-spin');
+                }
+            });
+        }
+
+        $('#tanggal_kontrak').on('change', function() {
+            fetchAutoNomorKontrak();
+        });
+
+        $('#btnRefreshNomor').on('click', function() {
+            fetchAutoNomorKontrak();
+        });
 
         // Trigger on load if pagu is already selected (e.g. old input)
         if ($('#pagu_anggaran_id').val()) {

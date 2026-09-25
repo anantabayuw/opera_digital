@@ -10,11 +10,13 @@ Dokumen ini berisi rencana implementasi fitur, arsitektur teknis, status pengerj
 | Modul / Fitur | Status | Target Role | Keterangan & Rute |
 | :--- | :---: | :---: | :--- |
 | **1. Ubah Password Pengguna (Self-Service)** | ✅ Selesai | Semua (Operator & Admin) | `PUT /password` (`password.update`) |
-| **2. Master Mapping Rekening (PPTK & Operator)** | ✅ Selesai | Admin | `/master/mapping-rekening` |
-| **3. Manajemen Master Data (User, PPTK, Rekening, Pagu, Bank, Rekanan)** | ✅ Selesai | Admin / Operator | `/master/*` |
-| **4. Transaksi Kontrak & Realisasi Anggaran** | ✅ Selesai | Admin / Operator | `/transaksi/kontrak`, `/transaksi/realisasi` |
-| **5. Transaksi Pergeseran PAGU Anggaran** | ✅ Selesai | Admin | `/transaksi/pergeseran-pagu` |
-| **6. Modul Laporan & Cetak PDF / Print Preview** | ✅ Selesai | Admin / Operator | `/laporan/*` |
+| **2. Nomor Kontrak / SPK Otomatis** | ✅ Selesai | Admin / Operator | `/transaksi/kontrak/*` |
+| **3. Tema & Tampilan Antarmuka Asli (Original Palette)** | ✅ Selesai | Semua Pengguna | Modern Classic Blue / Slate Palette |
+| **4. Master Mapping Rekening (PPTK & Operator)** | ✅ Selesai | Admin | `/master/mapping-rekening` |
+| **5. Manajemen Master Data (User, PPTK, Rekening, Pagu, Bank, Rekanan)** | ✅ Selesai | Admin / Operator | `/master/*` |
+| **6. Transaksi Kontrak & Realisasi Anggaran** | ✅ Selesai | Admin / Operator | `/transaksi/kontrak`, `/transaksi/realisasi` |
+| **7. Transaksi Pergeseran PAGU Anggaran** | ✅ Selesai | Admin | `/transaksi/pergeseran-pagu` |
+| **8. Modul Laporan & Cetak PDF / Print Preview** | ✅ Selesai | Admin / Operator | `/laporan/*` |
 
 ---
 
@@ -34,38 +36,41 @@ Memberikan fleksibilitas dan keamanan bagi seluruh pengguna yang sedang login (k
     - Fitur **Toggle Show/Hide Password**: Ikon mata interaktif untuk melihat/menyembunyikan teks password di setiap input.
     - Notifikasi Toast SweetAlert2 (Top-Right) untuk status sukses atau pesan kesalahan validasi.
 
+---
+
+## 📑 2. Modul Nomor Kontrak / SPK Otomatis
+
+### 📌 Latar Belakang & Tujuan
+Menghilangkan proses input manual nomor kontrak/SPK untuk menghindari kesalahan ketik (*human error*), duplikasi nomor, atau ketidakkonsistenan format penomoran dokumen antar operator dan admin.
+
+### 📐 Format Standar Penomoran
+```text
+{NO_URUT_3_DIGIT}/SPK/OPERA/{BULAN_ROMAWI}/{TAHUN}
+Contoh: 001/SPK/OPERA/IX/2026
+```
+- **Nomor Urut**: 3 digit (`001`, `002`, `003`, dst.) yang dihitung otomatis berdasarkan nomor tertinggi dan jumlah kontrak pada tahun bersangkutan.
+- **Bulan Romawi**: Dikonversi otomatis dari tanggal kontrak (`I` hingga `XII`).
+- **Tahun**: 4 digit tahun kalender dari tanggal kontrak.
+
 ### ⚙️ Alur & Logika Backend
-1. **Routing**: `PUT /password` -> `App\Http\Controllers\AuthController@updatePassword` dengan nama rute `password.update` di dalam middleware group `auth`.
-2. **Aturan Validasi**:
-   ```php
-   $validated = $request->validate([
-       'current_password' => ['required', 'string', 'current_password'],
-       'password' => ['required', 'string', 'min:6', 'confirmed', 'different:current_password'],
-   ], [
-       'current_password.required' => 'Password saat ini wajib diisi.',
-       'current_password.current_password' => 'Password saat ini yang Anda masukkan salah.',
-       'password.required' => 'Password baru wajib diisi.',
-       'password.min' => 'Password baru minimal terdiri dari 6 karakter.',
-       'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
-       'password.different' => 'Password baru tidak boleh sama dengan password saat ini.',
-   ]);
-   ```
-3. **Penyimpanan**: Hash kata sandi baru menggunakan `Hash::make()` dan simpan ke model `User` yang sedang aktif (`$request->user()->update(...)`).
-4. **Respon**: Redirect kembali (`back()`) dengan session flash `success` yang memicu Toast SweetAlert2.
+1. **Method Model**: `App\Models\Kontrak::generateNomorKontrak(?string $tanggal = null): string`.
+2. **Endpoint AJAX**: `GET /transaksi/kontrak/generate-nomor?tanggal=YYYY-MM-DD` (`transaksi.kontrak.generate-nomor`) untuk memperbarui nomor secara dinamis di antarmuka saat pengguna memilih/mengubah tanggal kontrak.
+3. **Controller & Form**:
+   - `create()`: Mengirim `$nomorOtomatis` ke view.
+   - `store()`: Jika input nomor kontrak kosong, otomatis diisi oleh backend menggunakan generator.
+   - `create.blade.php`: Input `nomor_kontrak` diset `readonly` dengan badge **Dibuat Otomatis** dan tombol refresh nomor.
+   - `edit.blade.php`: Input `nomor_kontrak` berstatus `readonly` terdaftar.
 
 ### 🧪 Pengujian Otomatis (Automated Testing)
-File pengujian: [`tests/Feature/UserPasswordTest.php`](file:///c:/xampp/htdocs/opera_digital/tests/Feature/UserPasswordTest.php)
-- ✅ `test_guest_cannot_update_password`: Tamu tanpa login ditolak dan diarahkan ke login.
-- ✅ `test_operator_can_update_password_with_valid_current_password`: Operator dapat sukses mengubah kata sandi dengan verifikasi password saat ini yang benar.
-- ✅ `test_operator_cannot_update_password_with_wrong_current_password`: Validasi gagal jika password lama salah.
-- ✅ `test_operator_cannot_update_password_if_confirmation_mismatches`: Validasi gagal jika konfirmasi password baru tidak cocok.
-- ✅ `test_operator_cannot_use_same_password_as_current`: Validasi gagal jika password baru sama dengan password lama.
-- ✅ `test_operator_can_login_with_new_password_after_change`: Memastikan login berhasil dengan password baru setelah logout.
-- ✅ `test_header_contains_ubah_password_menu_and_modal`: Memastikan elemen menu dan modal terpasang di header template.
+File pengujian: [`tests/Feature/KontrakAutoNumberTest.php`](file:///c:/xampp/htdocs/opera_digital/tests/Feature/KontrakAutoNumberTest.php)
+- ✅ `test_generate_nomor_kontrak_format`: Verifikasi format standar dan inkrementasi nomor urut.
+- ✅ `test_ajax_generate_nomor_endpoint`: Verifikasi response JSON dari API generator nomor.
+- ✅ `test_create_kontrak_screen_displays_auto_nomor`: Memastikan tampilan form membuat kontrak menampilkan nomor otomatis.
+- ✅ `test_store_kontrak_auto_generates_if_empty`: Memastikan penyimpanan kontrak secara otomatis men-generate nomor jika tidak dikirim dari form.
 
 ---
 
-## 🗂 2. Rencana Pembaruan Mendatang (Backlog & Roadmap)
+## 🗂 3. Rencana Pembaruan Mendatang (Backlog & Roadmap)
 
 1. **Two-Factor Authentication (2FA) / OTP** (Opsional untuk Admin tingkat lanjut).
 2. **Log Riwayat Pergantian Password** (Audit trail keamanan akun).

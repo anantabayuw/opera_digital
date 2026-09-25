@@ -26,6 +26,7 @@ class KontrakController extends Controller
 
     public function create()
     {
+        $nomorOtomatis = Kontrak::generateNomorKontrak();
         $rekanans = Rekanan::orderBy('nama_perusahaan')->get();
         $pagus = PaguAnggaran::forUser()
             ->with(['rekeningBelanja.pptks', 'realisasiAnggarans'])
@@ -33,11 +34,24 @@ class KontrakController extends Controller
             ->latest()
             ->get();
 
-        return view('transaksi.kontrak.create', compact('rekanans', 'pagus'));
+        return view('transaksi.kontrak.create', compact('rekanans', 'pagus', 'nomorOtomatis'));
+    }
+
+    public function generateNomor(Request $request)
+    {
+        $tanggal = $request->input('tanggal', date('Y-m-d'));
+        $nomor = Kontrak::generateNomorKontrak($tanggal);
+        return response()->json(['nomor_kontrak' => $nomor]);
     }
 
     public function store(Request $request)
     {
+        if (empty($request->nomor_kontrak)) {
+            $request->merge([
+                'nomor_kontrak' => Kontrak::generateNomorKontrak($request->tanggal_kontrak)
+            ]);
+        }
+
         $rekananTipe = $request->input('rekanan_tipe', $request->filled('rekanan_id') ? 'master' : 'manual');
 
         $rules = [
