@@ -750,6 +750,27 @@
         function formatRupiah(number) {
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
         }
+
+        // Helper toggle password visibility
+        function togglePasswordVisibility(fieldId, btnElement) {
+            const input = document.getElementById(fieldId);
+            const icon = btnElement ? btnElement.querySelector('i') : null;
+            if (input) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    if (icon) {
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    }
+                } else {
+                    input.type = 'password';
+                    if (icon) {
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                }
+            }
+        }
     </script>
 
     @stack('scripts')
