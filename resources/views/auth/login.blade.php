@@ -209,7 +209,7 @@
         </div>
             
             <h4 class="fw-bold text-dark mb-1">Opera Digital</h4>
-            <p class="text-muted small mb-0">Sistem Monitoring Realisasi Anggaran</p>
+            <p class="text-muted small mb-0">Optimalisasi  Perencanaan  dan Monitoring Evaluasi Program Berbasis Digital</p>
         </div>
 
         <div class="login-body">
