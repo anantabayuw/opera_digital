@@ -1,5 +1,6 @@
 # OPERA DIGITAL
-> **Sistem Informasi Monitoring & Realisasi Anggaran, Kontrak Pengadaan, dan Pergeseran Pagu**
+> **Optimalisasi Perencanaan dan Monitoring Evaluasi Program Berbasis Digital**  
+> *Sistem Terpadu Pengelolaan Pagu Anggaran, Kontrak Pengadaan Barang & Jasa, Realisasi Belanja, dan Pemetaan Rekening.*
 
 [![Laravel Version](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP Version](https://img.shields.io/badge/PHP-%5E8.2-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
@@ -10,22 +11,19 @@
 
 ## 📌 Daftar Isi
 - [Tentang Projek](#-tentang-projek)
+- [Fitur Utama & Keunggulan](#-fitur-utama--keunggulan)
 - [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-- [Arsitektur Projek](#-arsitektur-projek)
-  - [Pola Desain (Architecture Pattern)](#pola-desain-architecture-pattern)
-  - [Skema & Relasi Database (ERD)](#skema--relasi-database-erd)
+- [Arsitektur & Skema Database](#-arsitektur--skema-database)
+  - [Skema Database & ERD Terpadu](#skema-database--erd-terpadu)
   - [Alur Bisnis Utama (Business Workflow)](#alur-bisnis-utama-business-workflow)
-- [Struktur Direktori](#-struktur-direktori)
+- [Struktur Direktori Projek](#-struktur-direktori-projek)
 - [Instalasi & Menjalankan Projek](#-instalasi--menjalankan-projek)
   - [Prasyarat Sistem](#prasyarat-sistem)
   - [Langkah Instalasi](#langkah-instalasi)
   - [Kredensial Default (Seeder)](#kredensial-default-seeder)
-- [Daftar Modul & Fitur](#-daftar-modul--fitur)
-- [Panduan Kolaborasi Tim](#-panduan-kolaborasi-tim)
-  - [Git Workflow & Branching Strategy](#git-workflow--branching-strategy)
-  - [Standar Pesan Commit (Conventional Commits)](#standar-pesan-commit-conventional-commits)
-  - [Standar Kode (Code Quality)](#standar-kode-code-quality)
-  - [Pencatatan Riwayat (CHANGELOG.txt)](#pencatatan-riwayat-changelogtxt)
+- [Daftar Modul Lengkap](#-daftar-modul-lengkap)
+- [Panduan SOP Modul Barang & Jasa](#-panduan-sop-modul-barang--jasa)
+- [Panduan Kolaborasi & Git Workflow](#-panduan-kolaborasi--git-workflow)
 - [Pengujian Otomatis (Testing)](#-pengujian-otomatis-testing)
 - [Kontribusi & Lisensi](#-kontribusi--lisensi)
 
@@ -33,14 +31,29 @@
 
 ## 📖 Tentang Projek
 
-**OPERA DIGITAL** adalah platform berbasis web untuk mengelola, memonitor, dan merealisasikan alokasi anggaran belanja secara transparan dan akurat. Sistem ini dirancang untuk mencakup siklus pengelolaan anggaran dari penetapan pagu, penerbitan kontrak pengadaan barang/jasa, pencairan realisasi (keuangan dan fisik), hingga mutasi/pergeseran pagu antar rekening.
+**OPERA DIGITAL** (*Optimalisasi Perencanaan dan Monitoring Evaluasi Program Berbasis Digital*) adalah platform berbasis web modern yang dirancang untuk mengelola, mengendalikan, dan memonitor seluruh siklus anggaran belanja pemerintah/instansi secara transparan, akurat, dan *real-time*.
 
-### Fitur Utama:
-1. **Pemantauan Pagu & Realisasi Real-Time**: Perhitungan serapan anggaran, sisa saldo pagu, dan riwayat realisasi per rekening belanja.
-2. **Manajemen Kontrak & Pihak Rekanan**: Pengelolaan kontrak pekerjaan dengan validasi sisa pagu, opsi rekanan master atau manual, dan template cetak SPK.
-3. **Realisasi Anggaran & Evaluasi Fisik**: Pencatatan pencairan (SPM/SP2D/Kuitansi) dengan pemantauan persentase fisik dan identifikasi kategori kendala/permasalahan.
-4. **Pergeseran Pagu Anggaran**: Mekanisme revisi/mutasi pagu belanja secara tercatat dengan dokumen berita acara/cetak pergeseran.
-5. **Dashboard Analitik**: Visualisasi statistik anggaran, progress bar serapan belanja, dan daftar kontrak/realisasi terbaru.
+Sistem ini mengintegrasikan seluruh tahapan mulai dari penetapan DPA / Pagu Anggaran, pemetaan rekening ke PPTK & Operator, penerbitan Kontrak / SPK Pengadaan Barang & Jasa, pencairan realisasi (SP2D / SPM / BKU), pemantauan progres fisik vs keuangan, hingga mutasi pergeseran pagu.
+
+---
+
+## ✨ Fitur Utama & Keunggulan
+
+1. **Pemetaan Rekening (Mapping Rekening)**:
+   - Pembagian hak akses rekening belanja untuk **PPTK** dan **Operator Anggaran**.
+   - Dilengkapi *Live Auto-Save*, filter pencarian cepat, *Select All*, serta *Audit Log Riwayat Perubahan & Snapshot*.
+2. **Manajemen Kontrak & Auto Numbering**:
+   - Pembuatan Kontrak / SPK dengan nomor otomatis format Romawi & penyesuaian dinamis per tanggal.
+   - Pilihan Rekanan Fleksibel: Dari Master Database atau Teks Bebas (Manual) dengan opsi simpan otomatis ke master.
+   - *Live Info Box PAGU* dan *Early Warning System* jika nilai kontrak melebihi sisa anggaran.
+3. **Realisasi Anggaran & Evaluasi Fisik**:
+   - Pencatatan SP2D/SPM dengan nominal realisasi keuangan dan persentase capaian fisik (0 - 100%).
+   - Upload dokumen bukti (PDF/JPG) dan klasifikasi kendala permasalahan lapangan (*Fisik, Dokumen, Lambat, Anggaran, Kontrak, Penyedia*).
+   - *Auto-Shifting*: Deteksi otomatis jika realisasi dicairkan dari pos pagu berbeda dengan kontrak.
+4. **Pergeseran Pagu Anggaran**:
+   - Mutasi dan penyesuaian pagu antar rekening belanja dengan histori audit lengkap dan cetak berita acara.
+5. **Dashboard Interaktif & Laporan Eksekutif**:
+   - Grafik serapan anggaran, indikator deviasi capaian fisik vs keuangan, dan export laporan ke **PDF**, **Excel**, dan **Print View**.
 
 ---
 
@@ -59,29 +72,27 @@
 
 ---
 
-## 🏛 Arsitektur Projek
+## 🏛 Arsitektur & Skema Database
 
-### Pola Desain (Architecture Pattern)
-Projek ini dibangun menggunakan arsitektur **Model-View-Controller (MVC)** standar Laravel yang terstruktur rapi:
-- **Models (`app/Models`)**: Menangani representasi data, mutator/accessor bisnis (seperti hitung sisa pagu otomatis), relasi antar tabel Eloquent, dan *casts*.
-- **Controllers (`app/Http/Controllers`)**: Terbagi menjadi 2 sub-domain utama:
-  - `Master/`: Pengelolaan entitas master (Bank, Rekanan, Kategori Rekening, Rekening Belanja, Pagu Anggaran, Profil Perusahaan).
-  - `Transaksi/`: Alur operasional bisnis (Kontrak, Realisasi Anggaran, Pergeseran Pagu).
-- **Views (`resources/views`)**: Menggunakan Blade template engine dengan komponen modular (Layout induk, Header, Sidebar, Modals, Cetak Print View).
-- **Middleware & Security**: Proteksi rute berbasis otentikasi (`auth` / `guest`), CSRF Protection, dan validasi request server-side.
-
----
-
-### Skema & Relasi Database (ERD)
+### Skema Database & ERD Terpadu
 
 ```mermaid
 erDiagram
-    PROFIL_PERUSAHAAN {
+    USERS ||--o{ MAPPING_HISTORY : "mengubah"
+    USERS }o--o{ REKENING_BELANJA : "di-mapping ke"
+    USERS {
         bigint id PK
-        string nama_instansi
-        string alamat
-        string pimpinan_nama
-        string pimpinan_nip
+        string name
+        string email
+        string role "admin / operator"
+    }
+
+    PPTK }o--o{ REKENING_BELANJA : "membawahi"
+    PPTK {
+        bigint id PK
+        string nama
+        string nip
+        text keterangan
     }
 
     KATEGORI_REKENING ||--o{ REKENING_BELANJA : "mengelompokkan"
@@ -110,7 +121,8 @@ erDiagram
     REKANAN {
         bigint id PK
         bigint bank_id FK
-        string nama_rekanan
+        string nama_perusahaan
+        string nama_pimpinan
         string npwp
         string nomor_rekening
     }
@@ -149,9 +161,10 @@ erDiagram
         bigint pagu_anggaran_id FK
         bigint kontrak_id FK
         bigint kategori_permasalahan_id FK
-        string nomor_bukti
-        decimal nominal_realisasi
+        string nomor_realisasi
+        decimal jumlah_realisasi
         decimal realisasi_fisik_persen
+        string jenis_pembayaran
         date tanggal_realisasi
     }
 
@@ -164,6 +177,15 @@ erDiagram
         decimal pagu_setelah
         date tanggal_pergeseran
     }
+
+    MAPPING_HISTORY {
+        bigint id PK
+        bigint user_id FK
+        string type "pptk / operator"
+        bigint target_id
+        text catatan
+        json snapshot_rekenings
+    }
 ```
 
 ---
@@ -172,29 +194,29 @@ erDiagram
 
 ```mermaid
 flowchart TD
-    A([Mulai]) --> B[1. Input Master Data: Bank, Rekanan, Kategori & Rekening]
-    B --> C[2. Input Pagu Anggaran per Rekening & Tahun]
-    C --> D{Apakah ada Pergeseran Pagu?}
-    D -- Ya --> E[Proses Pergeseran Pagu & Cetak Dokumen Revisi]
-    E --> F[Pagu Terupdate]
-    D -- Tidak --> F
-    F --> G[3. Buat Kontrak Pengadaan / SPK]
-    G --> H{Cek Nilai Kontrak vs Sisa Pagu}
-    H -- Melebihi --> I[Peringatan Validasi: Saldo Pagu Tidak Cukup]
-    I --> G
-    H -- Cukup --> J[Simpan Kontrak & Cetak SPK]
-    J --> K[4. Rekam Realisasi Anggaran / SP2D]
-    K --> L[Input Realisasi Keuangan & Realisasi Fisik %]
-    L --> M[Identifikasi Kategori Permasalahan Jika Ada Kendala]
-    M --> N[5. Monitoring Dashboard & Laporan Rekapitulasi]
-    N --> O([Selesai])
+    A([Mulai]) --> B[1. Master Data: Bank, Rekanan, Kategori, Rekening, PPTK, & Operator]
+    B --> C[2. Mapping Rekening Belanja ke PPTK & Operator]
+    C --> D[3. Penetapan Pagu Anggaran per Rekening & Tahun]
+    D --> E{Apakah Ada Pergeseran Pagu?}
+    E -- Ya --> F[Formulir Pergeseran Pagu & Dokumen BA]
+    F --> G[Pagu Terupdate]
+    E -- Tidak --> G
+    G --> H[4. Pembuatan Kontrak / SPK Auto-Number]
+    H --> I{Cek Sisa Pagu Anggaran}
+    I -- Melebihi --> J[Peringatan Over-Budget / Sesuaikan Nilai]
+    J --> H
+    I -- Cukup --> K[Simpan Kontrak & Cetak SPK]
+    K --> L[5. Rekam Realisasi / SP2D / BKU]
+    L --> M[Input Nominal Keuangan & Progres Fisik %]
+    L --> N[Upload Bukti SP2D & Catat Kendala jika ada]
+    M & N --> O[Auto Update Saldo Pagu & Sisa Tagihan Kontrak]
+    O --> P[6. Dashboard Monitoring & Laporan Rekapitulasi]
+    P --> Q([Selesai])
 ```
 
 ---
 
-## 📂 Struktur Direktori
-
-Berikut adalah peta struktur direktori projek **Opera Digital**:
+## 📂 Struktur Direktori Projek
 
 ```text
 opera_digital/
@@ -204,68 +226,50 @@ opera_digital/
 │   │       ├── AuthController.php             # Login & Logout authentication
 │   │       ├── Controller.php                 # Base controller
 │   │       ├── DashboardController.php        # Widget statistik, serapan pagu, & grafik
-│   │       ├── LaporanController.php          # Rekapitulasi laporan anggaran
+│   │       ├── LaporanController.php          # Rekapitulasi laporan anggaran (PDF/Excel)
 │   │       ├── Master/                        # Modul Master Data
 │   │       │   ├── BankController.php
 │   │       │   ├── KategoriRekeningController.php
+│   │       │   ├── MappingRekeningController.php  # Mapping PPTK & Operator + History Log
 │   │       │   ├── PaguAnggaranController.php
+│   │       │   ├── PptkController.php             # Master PPTK
 │   │       │   ├── ProfilPerusahaanController.php
 │   │       │   ├── RekananController.php
-│   │       │   └── RekeningBelanjaController.php
+│   │       │   ├── RekeningBelanjaController.php
+│   │       │   └── UserController.php             # Manajemen User & Role
 │   │       └── Transaksi/                     # Modul Transaksi Operasional
-│   │           ├── KontrakController.php
-│   │           ├── PergeseranPaguController.php
-│   │           └── RealisasiAnggaranController.php
+│   │           ├── KontrakController.php          # SPK, Auto Number, Vendor Manual/Master
+│   │           ├── PergeseranPaguController.php   # Mutasi & Pergeseran Pagu
+│   │           └── RealisasiAnggaranController.php# SP2D, Realisasi Fisik, Permasalahan
 │   ├── Models/                                # Eloquent Models & Business Methods
 │   │   ├── Bank.php
 │   │   ├── KategoriPermasalahan.php
 │   │   ├── KategoriRekening.php
 │   │   ├── Kontrak.php
+│   │   ├── MappingHistory.php
 │   │   ├── PaguAnggaran.php
 │   │   ├── PergeseranPagu.php
+│   │   ├── Pptk.php
 │   │   ├── ProfilPerusahaan.php
 │   │   ├── RealisasiAnggaran.php
 │   │   ├── Rekanan.php
 │   │   ├── RekeningBelanja.php
 │   │   └── User.php
-│   └── Providers/
-├── config/                                    # Konfigurasi aplikasi Laravel
 ├── database/
-│   ├── factories/                             # Factory untuk seeding data
 │   ├── migrations/                            # Skema migrasi database
-│   └── seeders/
-│       └── DatabaseSeeder.php                 # Seeder user, bank, master akun, & data sampel
-├── public/                                    # Public assets (images, compiled assets)
+│   └── seeders/                               # Database seeder default
 ├── resources/
-│   ├── css/                                   # Custom stylesheet
-│   ├── js/                                    # Javascript source
-│   └── views/                                 # Blade Template Views
-│       ├── auth/                              # Halaman Login
-│       ├── dashboard/                         # Tampilan Dashboard Utama
-│       ├── laporan/                           # Halaman Laporan Anggaran
-│       ├── layouts/                           # Layout master (app, sidebar, header)
-│       ├── master/                            # View CRUD Master Data
-│       │   ├── bank/
-│       │   ├── kategori_rekening/
-│       │   ├── pagu_anggaran/
-│       │   ├── profil/
-│       │   ├── rekanan/
-│       │   └── rekening_belanja/
-│       └── transaksi/                         # View CRUD Transaksi
-│           ├── kontrak/
-│           ├── pergeseran_pagu/
-│           └── realisasi/
-├── routes/
-│   ├── web.php                                # Definisi rute web aplikasi
-│   └── console.php                            # Definisi rute CLI artisan
-├── tests/
-│   ├── Feature/                               # Test suite fungsional & skenario bisnis
-│   │   └── MonitoringAnggaranTest.php
-│   └── Unit/
-├── CHANGELOG.txt                              # Log riwayat perubahan versi & modul
-├── composer.json                              # PHP dependencies & autoloader
-├── package.json                               # Node.js dependencies
-└── vite.config.js                             # Konfigurasi Vite
+│   ├── css/ & js/                             # Source styling & script
+│   └── views/                                 # Blade Views
+│       ├── auth/login.blade.php
+│       ├── dashboard/index.blade.php
+│       ├── laporan/                           # Laporan Realisasi, Kontrak, Pergeseran
+│       ├── layouts/                           # Master layout, navbar, sidebar, toast
+│       ├── master/                            # User, PPTK, Mapping, Bank, Rekening, Pagu
+│       └── transaksi/                         # Kontrak, Realisasi, Pergeseran
+├── readme_barangjasa.md                       # SOP Alur Transaksi Pengadaan Barang & Jasa
+├── CHANGELOG.txt                              # Riwayat pembaruan versi
+└── tests/                                     # Automated test suite
 ```
 
 ---
@@ -273,7 +277,6 @@ opera_digital/
 ## 🚀 Instalasi & Menjalankan Projek
 
 ### Prasyarat Sistem
-Pastikan perangkat lokal Anda telah memenuhi spesifikasi berikut:
 - **PHP** `>= 8.2` (ekstensi: `pdo_mysql`, `mbstring`, `openssl`, `curl`, `xml`, `bcmath`)
 - **Composer** `>= 2.2`
 - **Node.js** `>= 18.x` & **NPM**
@@ -285,7 +288,7 @@ Pastikan perangkat lokal Anda telah memenuhi spesifikasi berikut:
 
 1. **Clone Repositori**:
    ```bash
-   git clone https://github.com/username/opera_digital.git
+   git clone https://github.com/anantabayuw/opera_digital.git
    cd opera_digital
    ```
 
@@ -300,7 +303,6 @@ Pastikan perangkat lokal Anda telah memenuhi spesifikasi berikut:
    ```
 
 4. **Konfigurasi Environment (`.env`)**:
-   Salin file konfigurasi contoh:
    ```bash
    cp .env.example .env
    ```
@@ -324,136 +326,85 @@ Pastikan perangkat lokal Anda telah memenuhi spesifikasi berikut:
    php artisan migrate --seed
    ```
 
-7. **Kompilasi Asset Frontend**:
-   - Mode Development:
-     ```bash
-     npm run dev
-     ```
-   - Mode Production:
-     ```bash
-     npm run build
-     ```
+7. **Kompilasi Asset Frontend & Storage Link**:
+   ```bash
+   php artisan storage:link
+   npm run build
+   ```
 
 8. **Jalankan Server Lokal**:
    ```bash
    php artisan serve
    ```
-   Akses aplikasi di browser melalui URL: `http://127.0.0.1:8000` atau melalui path XAMPP `http://localhost/opera_digital/public`.
+   Akses aplikasi di browser melalui: `http://127.0.0.1:8000` atau via folder XAMPP `http://localhost/opera_digital/public`.
 
 ---
 
 ### Kredensial Default (Seeder)
 
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat login menggunakan akun administrator default:
-
-| Field | Nilai Default |
-| :--- | :--- |
-| **URL Login** | `/login` |
-| **Email** | `admin@opera.digital` |
-| **Password** | `password` |
-| **Role** | `admin` |
+| Role | Email / Username | Password | Hak Akses |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin@opera.digital` | `password` | Akses penuh seluruh master data, transaksi, mapping, dan manajemen user |
+| **Operator** | `operator@opera.digital` | `password` | Menginput kontrak & realisasi sesuai rekening belanja yang dimapping |
 
 ---
 
-## 📊 Daftar Modul & Fitur
+## 📊 Daftar Modul Lengkap
 
-### 1. Master Data
-- **Profil Perusahaan/Instansi**: Konfigurasi nama OPD/instansi, alamat, pimpinan, NIP untuk keperluan kop surat dan laporan.
-- **Master Bank**: Registrasi kode & nama bank mitra untuk pencairan rekening penyedia.
-- **Kategori Rekening**: Pengelompokan jenis belanja (Belanja Operasional, Belanja Modal, dll).
-- **Rekening Belanja**: Pendaftaran kode akun dan nama akun belanja sesuai bagan akun standar.
-- **PAGU Anggaran**: Penetapan pagu per rekening belanja per tahun anggaran, dilengkapi modal histori realisasi interaktif.
-- **Pihak Rekanan (Vendor)**: Database vendor, pimpinan perusahaan, NPWP, kontak, dan nomor rekening bank.
+### 1. Modul Master Data
+- **Manajemen Pengguna & Role**: Kelola akun Administrator dan Operator, reset password.
+- **Master PPTK**: Pendaftaran Pejabat Pelaksana Teknis Kegiatan beserta NIP.
+- **Master Mapping Rekening**: Pemetaan rekening belanja ke PPTK dan Operator dengan checklist dinamis, live save, dan audit trail log.
+- **Master Rekening Belanja & Kategori**: Kode akun belanja terstruktur.
+- **PAGU Anggaran (DPA)**: Alokasi anggaran per tahun dengan riwayat realisasi.
+- **Master Rekanan (Vendor) & Bank**: Database rekanan pihak ketiga dan bank pencairan.
+- **Profil Instansi**: Identitas instansi, kepala dinas/pimpinan untuk cetak dokumen resmi.
 
-### 2. Transaksi
-- **Kontrak Pengadaan**: Pencatatan nomor kontrak, waktu pelaksanaan, nilai kontrak (dengan proteksi limit pagu), status aktif/selesai, serta cetak surat perintah kerja.
-- **Realisasi Anggaran**: Pencatatan pencairan SPM/SP2D/Kuitansi, persentase kemajuan fisik, unggah bukti transaksi, dan identifikasi kategori kendala.
-- **Pergeseran Pagu**: Formulir revisi/mutasi anggaran pagu dengan riwayat perubahan dan template cetak dokumen resmi pergeseran pagu.
+### 2. Modul Transaksi Operasional
+- **Kontrak Pengadaan Barang & Jasa**: Auto-numbering SPK, mode vendor master/manual, validasi pagu.
+- **Realisasi Anggaran (SP2D)**: Realisasi keuangan vs fisik, upload bukti BAST, pencatatan kendala.
+- **Pergeseran Pagu**: Mutasi antar rekening belanja dengan dokumen berita acara.
 
-### 3. Monitoring & Laporan
-- **Dashboard**: Statistik ketersediaan saldo, grafik persentase serapan anggaran, tabel ringkasan transaksi aktif.
-- **Laporan Realisasi**: Rekapitulasi serapan anggaran dan sisa pagu per mata anggaran.
-
----
-
-## 🤝 Panduan Kolaborasi Tim
-
-Untuk menjaga kualitas kode, konsistensi arsitektur, dan kemudahan pelacakan versi saat berkolaborasi, seluruh kontributor **wajib** mematuhi pedoman di bawah ini:
-
-### Git Workflow & Branching Strategy
-1. **Branch Utama**:
-   - `main`: Branch produksi yang selalu siap rilis (*stable production-ready*).
-   - `develop`: Branch integrasi pengembangan aktif.
-2. **Branch Fitur & Perbaikan**:
-   - Fitur baru: `feat/nama-fitur` (contoh: `feat/export-excel-laporan`)
-   - Perbaikan bug: `fix/nama-masalah` (contoh: `fix/validasi-sisa-pagu`)
-   - Refactoring: `refactor/nama-modul` (contoh: `refactor/kontrak-controller`)
-3. **Pull Request (PR)**:
-   - Setiap PR harus memiliki deskripsi yang jelas mengenai perubahan yang dilakukan.
-   - Pastikan seluruh automated tests lolos sebelum mengajukan PR.
+### 3. Modul Monitoring & Laporan
+- **Dashboard Analitik**: Indikator serapan belanja, persentase fisik, status deviasi.
+- **Laporan Realisasi & Kontrak**: Filter per rekening, per PPTK, per vendor dengan opsi export PDF dan Excel.
 
 ---
 
-### Standar Pesan Commit (Conventional Commits)
-Gunakan format standar pesan commit berikut:
-```text
-<tipe>(<lingkup/modul>): <penjelasan singkat perubahan>
-```
+## 📑 Panduan SOP Modul Barang & Jasa
 
-**Tipe Commit yang Digunakan:**
-- `feat:` Penambahan fitur atau endpoint baru.
-- `fix:` Perbaikan bug atau kesalahan kalkulasi.
-- `refactor:` Restrukturisasi kode tanpa mengubah fungsionalitas.
-- `docs:` Perubahan atau penambahan dokumentasi.
-- `style:` Penyesuaian format/tampilan (Blade, CSS, indentation).
-- `test:` Penambahan atau perbaikan unit/feature test.
-- `chore:` Pembaruan dependensi, konfigurasi build, dsb.
-
-*Contoh:*
-```bash
-git commit -m "feat(kontrak): tambah fitur cetak lembar SPK dan validasi pagu"
-git commit -m "fix(realisasi): perbaiki perhitungan sisa pagu saat edit pencairan"
-```
+Untuk panduan operasional langkah demi langkah penginputan transaksi pengadaan barang dan jasa, silakan baca dokumentasi khusus pada:
+👉 **[readme_barangjasa.md](readme_barangjasa.md)**
 
 ---
 
-### Standar Kode (Code Quality)
-- Ikuti standar **PSR-12** untuk penulisan PHP.
-- Jalankan formatting linter menggunakan **Laravel Pint** sebelum melakukan commit:
-  ```bash
-  ./vendor/bin/pint
-  ```
+## 🤝 Panduan Kolaborasi & Git Workflow
 
----
-
-### Pencatatan Riwayat (`CHANGELOG.txt`)
-Setiap kali menyelesaikan modul, rilis versi baru, atau perbaikan penting, wajib mencatat riwayat pada file [`CHANGELOG.txt`](CHANGELOG.txt) dengan tag standar:
-- `[TAMBAH]` : Fitur/modul baru
-- `[UBAH]` : Perubahan alur atau tampilan
-- `[PERBAIKAN]` : Perbaikan bug
-- `[HAPUS]` : Penghapusan modul/kode
-- `[DATABASE]` : Perubahan migration / seeder
+1. **Branching Strategy**:
+   - `main`: Branch produksi yang stabil (*production-ready*).
+   - `developer`: Branch integrasi pengembangan aktif.
+   - `feat/nama-fitur` atau `fix/nama-bug`: Branch pengerjaan fitur/perbaikan.
+2. **Conventional Commits**:
+   - `feat:` Penambahan fitur baru.
+   - `fix:` Perbaikan bug / error.
+   - `docs:` Pembaruan dokumentasi.
+   - `refactor:` Restrukturisasi kode.
+3. **Pencatatan Riwayat**:
+   Setiap perubahan penting dicatat pada [CHANGELOG.txt](CHANGELOG.txt).
 
 ---
 
 ## 🧪 Pengujian Otomatis (Testing)
 
-Projek ini dilengkapi dengan automated feature tests untuk memverifikasi logika bisnis (pagu, realisasi, kontrak, dsb):
-
-Jalankan seluruh test suite dengan perintah:
+Jalankan test suite untuk memastikan integritas logika bisnis:
 ```bash
 php artisan test
-```
-
-Untuk menjalankan file test spesifik:
-```bash
-php artisan test --filter=MonitoringAnggaranTest
 ```
 
 ---
 
 ## 📄 Lisensi & Pembuat
 
-- **Pengembang**: Tim Pengembang Opera Digital
+- **Sistem**: Opera Digital
+- **Pengembang**: Ananta Bayu W. & Tim Pengembang Opera Digital
 - **Lisensi**: [MIT License](LICENSE)
-- Dibuat untuk sistem tata kelola anggaran yang terintegrasi, transparan, dan akuntabel.
