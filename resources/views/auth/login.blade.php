@@ -218,10 +218,10 @@
 
                 <!-- Email Input -->
                 <div class="position-relative mb-3">
-                    <i class="fa-regular fa-envelope input-icon"></i>
+                    <i class="fa-regular fa-user input-icon"></i>
                     <div class="form-floating">
-                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email', 'admin@opera.digital') }}" placeholder="name@opera.digital" required autofocus>
-                        <label for="email">Alamat Email</label>
+                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="" placeholder="" required autofocus>
+                        <label for="email">Username</label>
                     </div>
                 </div>
 
@@ -229,7 +229,7 @@
                 <div class="position-relative mb-3">
                     <i class="fa-solid fa-lock input-icon"></i>
                     <div class="form-floating">
-                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" value="password" placeholder="Password" required>
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" value="" placeholder="" required>
                         <label for="password">Kata Sandi</label>
                     </div>
                 </div>
