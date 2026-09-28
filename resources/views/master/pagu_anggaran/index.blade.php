@@ -204,12 +204,12 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
-        $('.btn-histori').on('click', function() {
+        $(document).on('click', '.btn-histori', function() {
             let id = $(this).data('id');
             showModalHistoriPagu(id);
         });
 
-        $('.btn-edit').on('click', function() {
+        $(document).on('click', '.btn-edit', function() {
             let id = $(this).data('id');
             let tahun = $(this).data('tahun');
             let rekening = $(this).data('rekening');

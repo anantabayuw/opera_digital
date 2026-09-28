@@ -185,7 +185,7 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
-        $('.btn-edit').on('click', function() {
+        $(document).on('click', '.btn-edit', function() {
             let id = $(this).data('id');
             let nama = $(this).data('nama');
             let nip = $(this).data('nip');

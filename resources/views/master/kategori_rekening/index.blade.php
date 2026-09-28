@@ -160,7 +160,7 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
-        $('.btn-edit').on('click', function() {
+        $(document).on('click', '.btn-edit', function() {
             let id = $(this).data('id');
             let kode = $(this).data('kode');
             let nama = $(this).data('nama');

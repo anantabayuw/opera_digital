@@ -315,8 +315,8 @@
 @push('scripts')
 <script>
     $(document).ready(function() {
-        // Edit User Modal Click
-        $('.btn-edit').on('click', function() {
+        // Edit User Modal Click (Event delegation for DataTables pagination)
+        $(document).on('click', '.btn-edit', function() {
             let id = $(this).data('id');
             let name = $(this).data('name');
             let email = $(this).data('email');
