@@ -714,8 +714,8 @@
             }, 300);
         }
 
-        // Click Mapping PPTK
-        $('.btn-mapping-pptk').on('click', function() {
+        // Click Mapping PPTK (Event delegation for DataTables pagination)
+        $(document).on('click', '.btn-mapping-pptk', function() {
             let pptkId = $(this).data('id');
             let pptkNama = $(this).data('nama');
             let pptkNip = $(this).data('nip') ? ' | NIP: ' + $(this).data('nip') : '';
@@ -752,8 +752,8 @@
             });
         });
 
-        // Click Mapping Operator
-        $('.btn-mapping-operator').on('click', function() {
+        // Click Mapping Operator (Event delegation for DataTables pagination)
+        $(document).on('click', '.btn-mapping-operator', function() {
             let opId = $(this).data('id');
             let opNama = $(this).data('name');
             let opEmail = $(this).data('email') ? ' (' + $(this).data('email') + ')' : '';
@@ -869,8 +869,8 @@
             });
         });
 
-        // Detail History Modal
-        $('.btn-detail-history').on('click', function() {
+        // Detail History Modal (Event delegation for DataTables pagination)
+        $(document).on('click', '.btn-detail-history', function() {
             let historyId = $(this).data('id');
             $.ajax({
                 url: "{{ url('master/mapping-rekening/histori') }}/" + historyId,
