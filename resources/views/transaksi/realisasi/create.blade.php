@@ -51,7 +51,7 @@
                     <!-- Hubungan ke PAGU & Kontrak -->
                     <div class="col-12 col-md-6">
                         <label class="form-label" for="pagu_anggaran_id">Pos PAGU Anggaran <span class="text-danger">*</span></label>
-                        <select class="form-select select2" id="pagu_anggaran_id" name="pagu_anggaran_id" disabled data-placeholder="-- Cari & Pilih Pos PAGU --" required>
+                        <select class="form-select select2" id="pagu_anggaran_id" name="pagu_anggaran_id" data-placeholder="-- Cari & Pilih Pos PAGU --" required>
                             <option value=""></option>
                             @foreach($pagus as $pagu)
                                 <option value="{{ $pagu->id }}" {{ old('pagu_anggaran_id') == $pagu->id ? 'selected' : '' }}>
