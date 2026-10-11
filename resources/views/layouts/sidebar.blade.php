@@ -133,5 +133,6 @@
                 <span>Status Kontrak</span>
             </a>
         </div>
+
     </div>
 </aside>
